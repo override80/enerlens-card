@@ -467,7 +467,7 @@ and is ignored. Nested blocks are not checked for unknown keys.
 
 ---
 
-## Unreleased (dev)
+## 1.6.0 - 2026-12-26 - tag `v1.6.0` (commit: `git rev-list -n1 v1.6.0`)
 
 - `consumers[].indicators.in_energy` (also at the `type: rest` entry): default
   `false` -> `true`. **CHANGED-COMPATIBLE.** (REQ LZ-5, Markus 08.11.2026.)
@@ -567,7 +567,7 @@ and is ignored. Nested blocks are not checked for unknown keys.
 | `consumers[].charge.show: charging` / unset | no `show` | 1.3.0 | yes | `readCharge` | `consumer-hold.test.ts` |
 | `consumers[].charge.soc` (+ `label`) | `indicators: {ring: {entity, label}, idle_value: ring, in_energy: true}` | 1.3.0 | yes | `readCharge` | `indicators.test.ts`, `migration-l18.test.ts`, `editor.test.ts` |
 | `list.rest_label`, `icons.rest`, `colors.rest` | `consumers[]` entry `type: rest` with `name`, `icon`, `color` | 1.3.0 | yes | `readRest` / `restValue` (normalizeConfig) | `rest-entry.test.ts`, `editor-rest.test.ts`, `legacy/` |
-| `list.title` | none | 1.6.0 (dev) | no (known, without effect) | - | `config.test.ts`, `editor-malformed.test.ts`, `legacy/` |
+| `list.title` | none | 1.6.0 | no (known, without effect) | - | `config.test.ts`, `editor-malformed.test.ts`, `legacy/` |
 | `power.unit: auto` + `decimals` (0.5.1) | `power.unit: auto` + `digits` | 0.5.2 | no (`decimals` ignored for `auto`) | - | - |
 
 Not legacy, but accepted and ignored since it was introduced:
@@ -588,7 +588,7 @@ Not legacy, but accepted and ignored since it was introduced:
    when the two differ. To keep the old switch point, set `consumers[].min_w`
    to the old `flow.min_w` value; this also changes when the row is listed.
 
-5. **1.6.0 (dev) - `list.title` has no effect.** Remove the key; there is no
+5. **1.6.0 - `list.title` has no effect.** Remove the key; there is no
    heading above the list any more.
 
 These are deliberate default changes that render differently but can be undone
@@ -597,7 +597,7 @@ with one key, so they are classed CHANGED-COMPATIBLE, not incompatible:
 - 0.3.0 `view.avg_short_minutes` 5 -> 2
 - 0.11.0 energy mode offered by default (`energy_periods: [power]`)
 - 1.2.0 red and green arrows (`colors.arrows: direction`)
-- dev extras in the energy mode (`indicators.in_energy`, `nodes.<node>.in_energy`)
+- 1.6.0 extras in the energy mode (`indicators.in_energy`, `nodes.<node>.in_energy`)
 - dev `list.solar` with one PV source shows its row (remove the key to undo)
 - 0.9.0 dot and line scaling (no key restores it exactly; `flow.dot_size` /
   `line_width` come close)

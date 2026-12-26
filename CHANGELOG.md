@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.6.0] - 2026-12-26
 
 ### Added
 - **More energy periods** (#43): *Yesterday*, *Last week*, *Last month*, *Year*
@@ -127,12 +127,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   longer makes the dots' colour row disappear.
 - **Editor: a PV source's peak power out of range** now says so in red right
   below the field, like every other number.
+- **Editor: English help of the grid outage** showed character codes instead of
+  quotation marks.
 - **No two chart axis labels alike.** In the detail window the power, kWh and
   extra-value axes no longer put lines finer than the last digit their
   labels show, so no two labels read the same; a log axis leaves out a label
   that repeats the one before, and a value rounded to zero shows no minus.
-- **Homepage: the header no longer jumps** when a page loads; the search box
-  has its room from the start.
+- **Homepage: the header no longer jumps** when a page loads, and it no longer
+  covers the heading a link leads to.
 - **Editor preview keeps what was tapped.** A period, average, list scope or
   PV scale tapped on the preview went back to the start view with the next
   change in the editor, because Home Assistant builds the preview card anew
@@ -140,8 +142,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   figures; opening the editor still starts in kW. The history lines are no
   longer fetched again on every change either.
 - **Editor: groups stay open.** Choosing *Several sources* for the PV folded
-  every group of the editor; now every group stays as it was. A note that appears
-  above a field no longer takes the focus away after the first digit (e.g.
+  every group of the editor; now every group stays as it was. A note that
+  appears above a field no longer takes the focus away after the first digit (e.g.
   the long average, or *Slow below* under fine tuning, which also folded). An
   open colour field stays with its consumer or charge stop when one above it
   is removed, moved or added. Clearing the entity of a ring or bar, or
