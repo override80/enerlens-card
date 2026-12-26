@@ -81,42 +81,40 @@ describe("switching the PV source keeps the editor as it is (E-3)", () => {
     const after = panels(el);
     for (const panel of before) expect(after).toContain(panel);
     expect(entitiesForm(el)).toBe(form);
-    // The sources' own group is the only one that comes.
-    expect(after.length).toBe(before.length + 1);
+    // The sources come inside "PV", not as a group of their own (E-7).
+    expect(after).toEqual(before);
+    expect(form.closest(".fold")?.querySelectorAll(".source-entry")).toHaveLength(1);
   });
 
-  it("several sources -> one entity: only the sources' group goes", async () => {
+  it("several sources -> one entity: only the sources go", async () => {
     const el = await mount([{ entity: "sensor.roof" }, { entity: "sensor.balcony" }]);
     const before = panels(el);
     const form = entitiesForm(el);
     await pick(el, "entity");
     const after = panels(el);
-    expect(after.length).toBe(before.length - 1);
-    for (const panel of after) expect(before).toContain(panel);
+    expect(after).toHaveLength(before.length);
+    after.forEach((panel, i) => expect(panel).toBe(before[i]));
+    expect(el.shadowRoot?.querySelector(".source-entry")).toBeNull();
     expect(entitiesForm(el)).toBe(form);
   });
 
-  it("an open group stays open, and the sources' group opens by itself", async () => {
+  it("an open group stays open, the choice and the sources below it in sight", async () => {
     const el = await mount("sensor.pv");
     const before = section(el, "entities");
     click(before);
+    click(panel(el, '[data-section="entities_solar"]'));
     await el.updateComplete;
     await pick(el, "sources");
     // Looked up anew: the same element, and still open.
     const after = section(el, "entities");
     expect(after).toBe(before);
     expect(after.expanded).toBe(true);
-    expect(panel(el, ".sources-panel").expanded).toBe(true);
+    expect(panel(el, '[data-section="entities_solar"]').expanded).toBe(true);
   });
 
   it("groups opened by hand stay open through a YAML edit; that edit opens nothing", async () => {
     const el = await mount("sensor.pv");
-    for (const p of [
-      section(el, "entities"),
-      panel(el, ".consumers-panel:not(.sources-panel)"),
-      colours(el),
-    ])
-      click(p);
+    for (const p of [section(el, "entities"), panel(el, ".consumers-panel"), colours(el)]) click(p);
     await el.updateComplete;
     // A YAML edit: a config the editor did not write, now with sources.
     el.setConfig({
@@ -129,18 +127,23 @@ describe("switching the PV source keeps the editor as it is (E-3)", () => {
     } as RawConfig);
     await el.updateComplete;
     expect(section(el, "entities").expanded).toBe(true);
-    expect(panel(el, ".consumers-panel:not(.sources-panel)").expanded).toBe(true);
+    expect(panel(el, ".consumers-panel").expanded).toBe(true);
     expect(colours(el).expanded).toBe(true);
-    expect(panel(el, ".sources-panel").expanded).toBe(false);
+    expect(panel(el, '[data-section="entities_solar"]').expanded).toBe(false);
+    const entries = [...(el.shadowRoot?.querySelectorAll(".source-entry") ?? [])];
+    expect(entries).toHaveLength(2);
+    for (const entry of entries) expect((entry as Panel).expanded).toBe(false);
   });
 
-  it("the sources' group opened by hand stays open when a source is added", async () => {
+  it("the PV group and a source opened by hand stay open when a source is added", async () => {
     const el = await mount([{ entity: "sensor.roof" }, { entity: "sensor.balcony" }]);
-    click(panel(el, ".sources-panel"));
+    click(panel(el, '[data-section="entities_solar"]'));
+    click(panel(el, ".source-entry"));
     await el.updateComplete;
-    (el.shadowRoot?.querySelector(".sources-panel .add-consumer") as HTMLButtonElement).click();
+    (el.shadowRoot?.querySelector(".sources .add-consumer") as HTMLButtonElement).click();
     await el.updateComplete;
-    expect(panel(el, ".sources-panel").expanded).toBe(true);
+    expect(panel(el, '[data-section="entities_solar"]').expanded).toBe(true);
+    expect(panel(el, ".source-entry").expanded).toBe(true);
   });
 
   it("an event of a panel nested inside a group does not fold the group", async () => {
@@ -181,7 +184,7 @@ describe("several sources picked: the entity chosen so far is the first source (
     const saved = await pickAndSave(el, "sources");
     expect(saved?.entities?.solar).toBe("sensor.pv");
     expect(el.shadowRoot?.querySelector(".held-note")).toBeNull();
-    expect(el.shadowRoot?.querySelectorAll(".sources-panel .source").length).toBe(1);
+    expect(el.shadowRoot?.querySelectorAll(".source-entry").length).toBe(1);
   });
 
   it("an inverted sensor stays inverted", async () => {
@@ -198,7 +201,7 @@ describe("several sources picked: the entity chosen so far is the first source (
     );
     await el.updateComplete;
   }
-  const rows = (el: Editor) => el.shadowRoot?.querySelectorAll(".sources-panel .source").length;
+  const rows = (el: Editor) => el.shadowRoot?.querySelectorAll(".source-entry").length;
   const held = (el: Editor) => el.shadowRoot?.querySelector(".held-note") !== null;
 
   it("no sensor chosen yet: an empty first row, held until one is", async () => {

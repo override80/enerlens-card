@@ -78,18 +78,19 @@ Tipp auf die Zeile öffnet in Home Assistant das Fenster mit dem Verlauf der
 Leistung und jedes Zusatzwerts.</p>
 </div>
 <div class="paragraph">
-<p>Im Editor steht das alles beim Verbraucher unter <strong>Darstellung</strong>; die Farben von
+<p>Im Editor steht das alles beim Verbraucher unter <strong>Anzeige in der
+Liste</strong>; die Farben von
 Ring und Balken unter <strong>Farben</strong>. Die Wärmepumpe aus der Demo sieht dort so
 aus – oben angepinnt, mit Farbband, Warmwasser als Balken oben:</p>
 </div>
 <div class="imageblock only-light">
 <div class="content">
-<img src="../images/editor-consumer-display-de-light.png" alt="Darstellung eines Verbrauchers im Editor" width="490">
+<img src="../images/editor-consumer-display-de-light.png" alt="Die Anzeige eines Verbrauchers in der Liste, im Editor" width="490">
 </div>
 </div>
 <div class="imageblock only-dark">
 <div class="content">
-<img src="../images/editor-consumer-display-de-dark.png" alt="Darstellung eines Verbrauchers im Editor" width="490">
+<img src="../images/editor-consumer-display-de-dark.png" alt="Die Anzeige eines Verbrauchers in der Liste, im Editor" width="490">
 </div>
 </div>
 </div>
@@ -226,16 +227,17 @@ Editor bleibt dafür einfach die Entität leer.</li>
 hinzufügen</em>, dann Entität, Vorsatz und Stellen; ziehen ändert die Reihenfolge.</p>
 </div>
 <div class="paragraph">
-<p><strong>Rahmen:</strong> Mit <code>list.consumer_frame: true</code> (im Editor unter <em>Darstellung</em> <em>Rahmen um Verbraucher-Einträge</em>) steht jede Zeile – auch der Rest – in einem abgerundeten Rahmen
+<p><strong>Rahmen:</strong> Mit <code>list.consumer_frame: true</code> (im Editor unter
+<em>Darstellung → Listen → Verbraucherliste</em>: <em>Rahmen um Verbraucher-Einträge</em>) steht jede Zeile – auch der Rest – in einem abgerundeten Rahmen
 ihrer Farbe, wie eine Pille. Das passt besonders zu wenigen Verbrauchern mit
 mehreren Werten. Die Fächerlinie endet am Rahmen; ein Farbband (<em>Hervorheben</em>)
 tönt die Fläche darin. Die PV-Zeilen haben einen eigenen Schalter:
-<code>list.solar_frame: true</code> (<em>Rahmen um PV-Zeilen</em>, direkt unter dem Schalter für die Verbraucher)
+<code>list.solar_frame: true</code> (<em>Rahmen um PV-Zeilen</em> in der Untergruppe <em>PV-Liste</em>)
 rahmt jede PV-Zeile in der Farbe ihrer Quelle. Jede Liste wird für sich gerahmt.</p>
 </div>
 <div class="paragraph">
 <p>Einzelne Einträge bekommen ihren Rahmen mit <code>frame: true</code> am Verbraucher oder am
-Rest (im Editor unter <em>Darstellung</em> des Eintrags: <em>Rahmen um diesen Eintrag</em>) –
+Rest (im Editor unter <em>Anzeige in der Liste</em> des Eintrags: <em>Rahmen um diesen Eintrag</em>) –
 etwa ein angepinnter, hervorgehobener Verbraucher. Ist <code>list.consumer_frame</code> an, haben ohnehin
 alle einen Rahmen, und der Schalter am Eintrag ist ausgegraut. Die übrigen Zeilen –
 auch PV-Zeilen ohne Rahmen – rücken so ein, dass Marken, Namen und Werte untereinander stehen; ein Farbband an
@@ -247,14 +249,15 @@ radial aus dem Kreis; mit <code>flow.radial: false</code> aus einem Punkt, solan
 ist, und auseinander, je enger es wird – siehe <em>Anordnungen</em>.</p>
 </div>
 <div class="paragraph">
-<p><strong>Verlaufslinie:</strong> Mit <code>list.history.consumers: true</code> (im Editor unter <em>Darstellung</em>
-<em>Verlaufslinie bei Verbrauchern</em>) zeigt jede Verbraucher-Zeile – auch der Rest –
+<p><strong>Verlaufslinie:</strong> Mit <code>list.history.consumers: true</code> (im Editor unter
+<em>Darstellung → Listen → Verbraucherliste</em>: <em>Verlaufslinie bei Verbrauchern</em>) zeigt jede Verbraucher-Zeile – auch der Rest –
 eine kleine Linie mit dem ungefähren Leistungsverlauf der letzten 12 Stunden,
 jede auf ihrer eigenen Skala: Man sieht, <strong>wann</strong> etwas lief; wie viel, steht in der
 Zahl. Die Daten kommen aus der 5-Minuten-Statistik von Home Assistant, der Tooltip
 nennt den höchsten 5-Minuten-Mittelwert. <code>list.history.solar</code> tut dasselbe für die
 PV-Zeilen. Die Linie steht automatisch neben der Leistung, wenn Platz ist, sonst
-unter der Zeile (<code>place</code>), der Zeitraum ist 1 bis 24 Stunden (<code>hours</code>).
+unter der Zeile (<code>place</code>), der Zeitraum ist 1 bis 24 Stunden (<code>hours</code>);
+beides steht im Editor unter <em>Darstellung → Listen</em> und gilt für beide Listen.
 Im Energie-Modus gibt es keine Linie, ihr Platz bleibt. Eine Linie bekommen nur
 Sensoren, die eine Leistung messen. In der Vorschau des Editors und im
 Bearbeitungsmodus des Dashboards wird sie einmal geladen und dann nicht mehr
@@ -406,6 +409,6 @@ weiter. Ändert man den Rest im Editor, schreibt er den Eintrag <code>type: rest
 </div>
 <footer class="foot">EnerLens Card · © 2026 Markus Wawersich · <a href="https://github.com/wawersich/enerlens-card">GitHub</a> · MIT-Lizenz</footer>
 <script src="../pagefind/pagefind-ui.js"></script>
-<script type="module" src="../assets/site.js?v=889df75c"></script>
+<script type="module" src="../assets/site.js?v=d2d3fa74"></script>
 </body>
 </html>

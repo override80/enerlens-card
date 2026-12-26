@@ -60,7 +60,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   Assistant's five-minute statistics, each on its own scale. It stands next to
   the power where there is room, otherwise below the row; none in the energy
   mode.
-- **Arched list:** `list.arc` (editor: *Arched list*) stands all rows of a
+- **Arched list:** `list.arc` (editor: *Arched lists*) stands all rows of a
   list - PV rows and consumers - on one arc, beside and below the drawing.
   The rows in the middle stay out, the others move in towards the drawing,
   by at most half the free room. With *Square · solar left* each side has an
@@ -69,6 +69,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   *Always show all PV sources*) keeps every PV source on its row, at 0 W too,
   whatever the list scope - a source switched off for the night stands at
   0 W.
+- **Editor: colour and sign of each PV source.** Each source's colour can be
+  picked under *Colours*, and *Flip sign* is for a sensor that reports
+  generation as a negative number. Both were possible in YAML only.
 
 ### Changed
 - **Energy mode: a PV gap at sunset is night, not a gap.** A missing PV hour
@@ -82,7 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Editor: several PV sources start with the one chosen.** Switching the PV
   from *One entity* to *Several sources* makes the entity chosen so far the
   first source, so it is not picked twice and the card stays as it is. With
-  *Invert sign* it is written as a list of one, where the night rule of the
+  *Flip sign* it is written as a list of one, where the night rule of the
   list applies (0 W instead of "—" while the inverter is off).
 - **A PV row for a single source:** with *Show PV list* on, a PV of one
   entity - or a list of one source - now has its row too, always, at night as
@@ -99,6 +102,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   per node (`nodes.<node>.in_energy: false`). Inside the grid circle import
   and export keep their place. Going back to 1.5.2 or older, its editor drops
   an `in_energy: false` the next time the consumer is edited.
+- **Editor: a clearer layout.** *Display* now has four sub-groups - *Card*,
+  *Lists* with one sub-group per list, *Rings* and *Power figures*. The PV
+  sources stand right below the choice that brings them, one entry to unfold
+  each; each node's icon stands with its label and extra values. The groups
+  *PV sources* and *Icons* are gone. *Line form* and *Radial lines* are also
+  offered under *Flows*. Fields that shared a name have one of their own:
+  *Minimum power in the lists*, *Own minimum power* (of a consumer or the
+  rest) and *Minimum power for lines*. The YAML stays as it is.
+- **Editor: which form to choose for grid and battery.** With *One entity*
+  chosen, the help text says to take *Two entities* where separate sensors
+  exist, because the energy mode needs them.
 - **Editor:** *Ring* and *Fill* of the indicators are now called *Icon ring*
   and *Icon fill*.
 - **`list.title` has no effect any more.** With consumer and PV rows in one
@@ -107,6 +121,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   the heading.
 
 ### Fixed
+- **Editor: the text field for a colour is back.** Under *CSS* the row unfolded
+  to nothing, because Home Assistant removed the element the editor used. It
+  is a field of the editor's own now. Emptying it to type another colour no
+  longer makes the dots' colour row disappear.
+- **Editor: a PV source's peak power out of range** now says so in red right
+  below the field, like every other number.
 - **No two chart axis labels alike.** In the detail window the power, kWh and
   extra-value axes no longer put lines finer than the last digit their
   labels show, so no two labels read the same; a log axis leaves out a label
@@ -120,8 +140,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   figures; opening the editor still starts in kW. The history lines are no
   longer fetched again on every change either.
 - **Editor: groups stay open.** Choosing *Several sources* for the PV folded
-  every group of the editor; now every group stays as it was, and *PV
-  sources* opens, since that is where the next step is. A note that appears
+  every group of the editor; now every group stays as it was. A note that appears
   above a field no longer takes the focus away after the first digit (e.g.
   the long average, or *Slow below* under fine tuning, which also folded). An
   open colour field stays with its consumer or charge stop when one above it

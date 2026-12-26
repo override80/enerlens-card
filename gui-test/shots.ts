@@ -129,7 +129,7 @@ interface Shot {
   /** Cut from this field's name to that one's (both inclusive); whole part if absent. */
   from?: string;
   to?: string;
-  /** Groups inside the part kept closed, by their heading per language. */
+  /** Groups inside the part kept closed, by how their heading starts, per language. */
   fold?: Record<Lang, string[]>;
 }
 
@@ -185,19 +185,20 @@ const REST_CONFIG = (lang: Lang) => ({
 
 /** The pictures. Page "Balkonkraftwerk und weitere PV" (balcony.adoc). */
 const SHOTS: Shot[] = [
-  { name: "editor-pv-sources", config: PV_SOURCES, part: ".sources-panel" },
+  // The choice "several sources" and the sources below it (E-7), the first one
+  // unfolded.
   {
-    name: "editor-pv-display",
+    name: "editor-pv-sources",
     config: PV_SOURCES,
-    part: '.section[data-section="display"]',
-    from: "list_enabled",
-    to: "ring_solar",
+    part: '[data-section="entities_solar"]',
+    fold: { de: ["Balkon"], en: ["Balcony"] },
   },
+  { name: "editor-pv-display", config: PV_SOURCES, part: '[data-section="display_solar"]' },
   // Page "Anordnungen" (layout.adoc).
   {
     name: "editor-layout",
     config: (lang) => ({ ...PV_SOURCES(lang), layout: "square_left" }),
-    part: '.section[data-section="display"]',
+    part: '[data-section="display_card"]',
     from: "layout",
     to: "flow_lines",
   },
@@ -206,7 +207,7 @@ const SHOTS: Shot[] = [
   {
     name: "editor-consumers",
     config: BASIC,
-    part: ".consumers-panel:not(.sources-panel)",
+    part: ".consumers-panel",
     closed: true,
   },
   {
@@ -251,7 +252,7 @@ const SHOTS: Shot[] = [
         },
       ],
     }),
-    part: ".consumers-panel:not(.sources-panel)",
+    part: ".consumers-panel",
     fold: folded("bar_top", "bar_bottom", "fill"),
   },
   // Page "Zusatzwerte an den Verbrauchern" (consumers.adoc): the heat pump
@@ -282,7 +283,7 @@ const SHOTS: Shot[] = [
         },
       ],
     }),
-    part: ".consumers-panel:not(.sources-panel)",
+    part: ".consumers-panel",
     from: "position",
     to: "in_energy",
     fold: folded("ring", "bar_bottom", "fill"),
@@ -292,7 +293,7 @@ const SHOTS: Shot[] = [
   {
     name: "editor-rest-list",
     config: (lang) => REST_CONFIG(lang),
-    part: ".consumers-panel:not(.sources-panel)",
+    part: ".consumers-panel",
     closed: true,
   },
   {
@@ -356,9 +357,7 @@ const SHOTS: Shot[] = [
   {
     name: "editor-ring-anim",
     config: (lang) => ({ ...BASIC(lang), ring: { animation: "fade" } }),
-    part: '.section[data-section="display"]',
-    from: "ring_enabled",
-    to: "ring_animation",
+    part: '[data-section="display_rings"]',
   },
   {
     name: "editor-flow",
@@ -452,7 +451,7 @@ async function frame(page: Page, shot: Omit<Shot, "config" | "fold"> & { fold?: 
         ).trim();
       for (let round = 0; round < 2; round++) {
         for (const panel of deep("ha-expansion-panel", part)) {
-          if (shot.fold?.includes(headingOf(panel))) {
+          if (shot.fold?.some((name) => headingOf(panel).startsWith(name))) {
             (panel as unknown as { expanded: boolean }).expanded = false;
           }
         }

@@ -28,14 +28,14 @@ Quick-Buttons sind ausgeblendet, damit nur der Ring zu sehen ist.
 <div class="card-demo" data-demo="ring" data-controls="ring"></div>
 ++++
 
-Im Editor steht die Auswahl unter _Darstellung_ → *Animation des
+Im Editor steht die Auswahl unter _Darstellung → Ringe_ → *Animation des
 Verbraucher-Rings*:
 
 [.only-light]
-image::editor-ring-anim-de-light.png["Die Animation des Verbraucher-Rings im Abschnitt Darstellung",490]
+image::editor-ring-anim-de-light.png["Die Animation des Verbraucher-Rings in der Untergruppe Ringe",490]
 
 [.only-dark]
-image::editor-ring-anim-de-dark.png["Die Animation des Verbraucher-Rings im Abschnitt Darstellung",490]
+image::editor-ring-anim-de-dark.png["Die Animation des Verbraucher-Rings in der Untergruppe Ringe",490]
 
 Der PV-Ring mehrerer Quellen folgt derselben Einstellung.
 

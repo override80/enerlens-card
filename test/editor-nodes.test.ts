@@ -106,7 +106,6 @@ describe("editor - nodes (REQ Z-10)", () => {
       "quick_buttons",
       "flow",
       "ha-expansion-panel",
-      "icons",
     ]);
   });
 
@@ -158,12 +157,14 @@ describe("editor - nodes (REQ Z-10)", () => {
     const el = await mount(BASE);
     expect(names(sub(el, "house")?.schema)).toEqual([
       "node_house_show_name",
+      "icon_house",
       "node_house_inside_entity",
       "node_house_label_entity",
     ]);
     await change(el, { node_house_label_entity: "sensor.autarky" });
     expect(names(sub(el, "house")?.schema)).toEqual([
       "node_house_show_name",
+      "icon_house",
       "node_house_inside_entity",
       "node_house_label_entity",
       "node_house_label_prefix",
@@ -305,7 +306,7 @@ describe("editor - nodes (REQ Z-10)", () => {
     expect(sub(el, "house")?.title).toBe("Haus");
     // Not "Knoten": the entities belong to the nodes just as much (Markus, 17.10.2026).
     expect(group(el, "entities")?.title).toBe("Basis-Entitäten");
-    expect(group(el, "nodes")?.title).toBe("Basis-Entitäten: Beschriftung & Zusatzwerte");
+    expect(group(el, "nodes")?.title).toBe("Basis-Entitäten: Beschriftung, Icons & Zusatzwerte");
   });
 
   it("never turns an empty decimals from the YAML into text the card refuses (REQ E-1)", async () => {

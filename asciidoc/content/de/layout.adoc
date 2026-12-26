@@ -49,8 +49,10 @@ sieht es aus wie das Dreieck · Haus Mitte.
 
 == Einstellen
 
-Im Editor unter *Darstellung* stehen *Anordnung* und *Linienform*, gleich nach
-Erscheinungsbild und Inhaltsbreite. Die Linienform ist beim Kreuz geschwungen,
+Im Editor unter _Darstellung → Karte_ stehen *Anordnung* und *Linienform*,
+gleich nach Erscheinungsbild und Inhaltsbreite. Linienform und radiale Linien
+stehen zusätzlich unter _Flüsse → Linienverlauf_ – es sind dieselben
+Einstellungen. Die Linienform ist beim Kreuz geschwungen,
 bei den anderen Anordnungen gerade; beides lässt sich umstellen.
 
 *Linien radial* (`flow.radial`, im Editor _Linien radial aus dem Kreis_,
@@ -70,7 +72,7 @@ gleichmäßig: Alle Linien biegen später ab, und erst wenn das nicht reicht,
 gehen die Austritte weiter auseinander. Verbraucher- und PV-Linien verhalten
 sich dabei gleich.
 
-*Bogenförmige Liste* (`list.arc`, im Editor _Bogenförmige Liste_): Die Zeilen
+*Bogenförmige Listen* (`list.arc`, im Editor unter _Darstellung → Listen_): Die Zeilen
 einer Liste – PV-Zeilen und Verbraucher – stehen auf einem gemeinsamen Bogen,
 neben und unter der Zeichnung; bei „Quadrat · PV links“ hat jede Seite ihren
 eigenen. Die Zeilen in der Mitte der Liste bleiben außen, die anderen rücken
@@ -79,10 +81,10 @@ deshalb nur einen flachen Bogen. Namen und Werte stehen dann nicht mehr
 untereinander. Beide Optionen passen zueinander, jede geht auch allein.
 
 [.only-light]
-image::editor-layout-de-light.png["Anordnung und Linienform im Abschnitt Darstellung",490]
+image::editor-layout-de-light.png["Anordnung und Linienform in der Untergruppe Karte",490]
 
 [.only-dark]
-image::editor-layout-de-dark.png["Anordnung und Linienform im Abschnitt Darstellung",490]
+image::editor-layout-de-dark.png["Anordnung und Linienform in der Untergruppe Karte",490]
 
 Im Energie-Modus zeigen die Pfeile an Netz und Batterie zur Mitte der
 Zeichnung, wenn Energie bezogen oder entladen wurde, und von ihr weg beim
@@ -108,7 +110,7 @@ einen Block zusammen; der Hintergrund der Karte bleibt voll breit.
 `content.align` stellt den Block links, mittig (Standard) oder rechts in die
 Karte. Ist die Karte schmaler als der Wert, ändert sich nichts.
 
-Im Editor: _Darstellung → Größte Inhaltsbreite_, die Ausrichtung erscheint,
+Im Editor: _Darstellung → Karte → Größte Inhaltsbreite_, die Ausrichtung erscheint,
 sobald eine Breite eingetragen ist.
 
 [source,yaml]

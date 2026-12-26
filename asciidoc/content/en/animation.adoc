@@ -27,13 +27,13 @@ ring is to be seen.
 <div class="card-demo" data-demo="ring" data-controls="ring"></div>
 ++++
 
-In the editor the choice is under _Display_ → *Consumer ring animation*:
+In the editor the choice is under _Display → Rings_ → *Consumer ring animation*:
 
 [.only-light]
-image::editor-ring-anim-en-light.png["The consumer ring animation in the Display section",490]
+image::editor-ring-anim-en-light.png["The consumer ring animation in the sub-group Rings",490]
 
 [.only-dark]
-image::editor-ring-anim-en-dark.png["The consumer ring animation in the Display section",490]
+image::editor-ring-anim-en-dark.png["The consumer ring animation in the sub-group Rings",490]
 
 The PV ring of several sources follows the same setting.
 

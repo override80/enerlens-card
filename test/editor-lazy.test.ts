@@ -98,7 +98,6 @@ describe("editor - builds only what is unfolded (REQ E-3, EL-I2)", () => {
       "display",
       "quick_buttons",
       "flow",
-      "icons",
     ]);
     for (const panel of panels) expect(forms(panel)).toHaveLength(0);
     expect(forms(consumer(el, 0))).toHaveLength(0);
@@ -108,27 +107,36 @@ describe("editor - builds only what is unfolded (REQ E-3, EL-I2)", () => {
   it("builds a section's form as it unfolds, on the whole form data", async () => {
     const el = await mount();
     await toggle(el, section(el, "entities"), true);
-    const [inner] = forms(section(el, "entities"));
-    expect(inner).toBeTruthy();
-    expect(inner.schema.map((f) => f.name)).toEqual([
+    // Its sub-groups, each folded and unbuilt; then the hint about the colours (E-3).
+    const subs = [...section(el, "entities").querySelectorAll(".fold")] as HTMLElement[];
+    expect(subs.map((p) => p.dataset.section)).toEqual([
       "entities_solar",
       "entities_grid",
       "entities_house",
       "entities_battery",
-      "colors_hint",
     ]);
+    expect(forms(section(el, "entities")).map((f) => f.schema.map((x) => x.name))).toEqual([
+      ["colors_hint"],
+    ]);
+    await toggle(el, subs[1], true);
+    const [inner] = forms(subs[1]);
+    expect(inner.schema.map((f) => f.name)).toContain("grid_source");
+    expect(forms(subs[0])).toHaveLength(0);
     // The same flat data the title form has: any piece may report any field.
     expect(inner.data).toBe(forms(el.shadowRoot)[0].data);
     // The others stay unbuilt.
-    expect(forms(section(el, "icons"))).toHaveLength(0);
+    expect(forms(section(el, "nodes"))).toHaveLength(0);
   });
 
   it("keeps a built form when the section folds again", async () => {
     const el = await mount();
-    await toggle(el, section(el, "display"), true);
-    const before = forms(section(el, "display"))[0];
-    await toggle(el, section(el, "display"), false);
-    expect(forms(section(el, "display"))[0]).toBe(before);
+    for (const name of ["flow", "grid_status"]) {
+      await toggle(el, section(el, name), true);
+      const before = forms(section(el, name))[0];
+      expect(before).toBeTruthy();
+      await toggle(el, section(el, name), false);
+      expect(forms(section(el, name))[0]).toBe(before);
+    }
   });
 
   it("keeps it built through typing and through an outside edit", async () => {

@@ -8,6 +8,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { normalizeConfig } from "../src/config";
 import type { HomeAssistant, RawConfig } from "../src/types";
+import { unfoldAll } from "./editor-panels";
 
 type Editor = HTMLElement & {
   setConfig: (c: RawConfig) => void;
@@ -36,6 +37,8 @@ async function mount(config: Record<string, unknown>): Promise<Editor> {
   await el.updateComplete;
   return el;
 }
+
+type Form = { data: Record<string, unknown>; schema: { name?: string }[] };
 
 type Inner = {
   _flat: Record<string, unknown>;
@@ -69,15 +72,21 @@ describe("PV sources in the editor (PV-9)", () => {
       { entity: "sensor.roof", name: "Roof", kwp: 8, excluded: false },
       { entity: "sensor.balcony", kwp: 0.8, excluded: true },
     ]);
-    expect(el.shadowRoot?.querySelector(".sources-panel")).toBeTruthy();
-    expect(el.shadowRoot?.querySelectorAll(".sources-panel .source")).toHaveLength(2);
+    await unfoldAll(el);
+    expect(el.shadowRoot?.querySelectorAll(".sources .source-entry")).toHaveLength(2);
   });
 
   it("shows the switch on for a source with house: excluded - in the form drawn (PV-3)", async () => {
     const el = await mount({ entities: { solar: SOURCES, grid: "sensor.grid" } });
-    const forms = [...(el.shadowRoot?.querySelectorAll(".sources-panel .source ha-form") ?? [])];
-    const data = forms.map((f) => (f as unknown as { data: Record<string, unknown> }).data);
-    expect(data.map((d) => d.excluded)).toEqual([false, true]);
+    await unfoldAll(el);
+    const excluded = [...(el.shadowRoot?.querySelectorAll(".source-entry") ?? [])].map((entry) => {
+      // The form that draws the switch, not just any of the entry's.
+      const form = ([...entry.querySelectorAll("ha-form")] as unknown[] as Form[]).find((f) =>
+        f.schema.some((field) => field.name === "excluded"),
+      );
+      return form?.data.excluded;
+    });
+    expect(excluded).toEqual([false, true]);
   });
 
   it("an edit elsewhere leaves the list as it is", async () => {
@@ -214,10 +223,7 @@ describe("arrangement and line form in the editor (AN-6)", () => {
 
   it("offers the four arrangements under their names", async () => {
     const el = await mount({ entities: { solar: "sensor.pv", grid: "sensor.grid" } });
-    const editor = el as unknown as { _builtSections: Set<string>; requestUpdate(): void };
-    editor._builtSections.add("display");
-    editor.requestUpdate();
-    await el.updateComplete;
+    await unfoldAll(el);
     const forms = [...(el.shadowRoot?.querySelectorAll("ha-form") ?? [])];
     const json = JSON.stringify(forms.map((f) => (f as unknown as { schema: unknown }).schema));
     for (const label of ["Cross", "Square · solar right", "Square · solar left", "Triangle"]) {

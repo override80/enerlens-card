@@ -18,6 +18,10 @@ battery. The choice above each sets its form: *One entity*, *Two entities*,
 *Derived from the other quantities* or, for solar, *Several sources (one per
 inverter)*. With a battery, *State of charge* comes along.
 
+Where grid or battery have separate sensors for the two directions, choose *Two
+entities*. With a single sensor the link:energy.html[energy mode] shows only the
+difference of import and export at the grid, and nothing at the battery.
+
 [.only-light]
 image::editor-entities-en-light.png["The Main entities section",490]
 

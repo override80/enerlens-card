@@ -7,6 +7,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import type { HomeAssistant, RawConfig } from "../src/types";
+import { unfoldAll } from "./editor-panels";
 
 type Editor = HTMLElement & {
   setConfig: (c: RawConfig) => void;
@@ -49,16 +50,6 @@ function editTitle(el: Editor): Record<string, unknown> {
   if (!saved) throw new Error("no config-changed");
   expect(saved.title).toBe("New");
   return saved;
-}
-
-/** Every colour group drawn, so the colour rows and stops are rendered too. */
-async function unfoldAll(el: Editor): Promise<void> {
-  const editor = el as unknown as { _builtSections: Set<string>; requestUpdate(): void };
-  for (const panel of el.shadowRoot?.querySelectorAll(".section[data-section]") ?? []) {
-    editor._builtSections.add((panel as HTMLElement).dataset.section as string);
-  }
-  editor.requestUpdate();
-  await el.updateComplete;
 }
 
 beforeAll(async () => {

@@ -182,7 +182,13 @@ test("GT-4: each field operated, saved, opened again - the value is still there"
       );
     }
     await mountEditor(page, config);
-    const again = (await fields(page)).find((f) => f.key === field.key);
+    // The change may bring fields above it, and with them a form more: the
+    // history line's switch does, its place and hours stand above the list's
+    // group (E-7). The field is then the one of its name in the next form.
+    const reopened = await fields(page);
+    const again =
+      reopened.find((f) => f.key === field.key) ??
+      reopened.find((f) => f.key === `${form + 1}:${field.name}`);
     if (!again) {
       findings.push(`${field.key}: nach dem Wiederöffnen nicht mehr da`);
       continue;
@@ -315,6 +321,66 @@ test("GT-4: an entry's frame switch rests while every row is framed, at once (LZ
   });
   await page.waitForTimeout(800);
   expect(await entrySwitch()).toEqual({ disabled: false, checked: false });
+});
+
+test("GT-4: the CSS field of a colour is there and takes what is typed (C-1, E-7)", async () => {
+  // It was Home Assistant's <ha-textfield>, which one version removed: the row
+  // unfolded to nothing, and no test saw it - the others look at ha-form only.
+  await mountEditor(page, RICH);
+  await page.evaluate(() => {
+    const el = (window as unknown as { __editorEl: HTMLElement }).__editorEl;
+    const row = el.shadowRoot?.querySelector('.swatch[data-key="node:solar"]')?.closest(".color");
+    const panel = row?.closest("ha-expansion-panel") as unknown as { expanded: boolean };
+    panel.expanded = true;
+    (row?.querySelector(".more") as HTMLElement).click();
+  });
+  await page.waitForTimeout(600);
+  const input = page.locator(`${CARD}-editor .color.open input.css-input`);
+  await expect(input).toBeVisible();
+  await input.click();
+  await input.fill("");
+  await page.keyboard.type("var(--accent-color)");
+  await page.keyboard.press("Tab");
+  const config = (await saved(page)) as { colors?: { solar?: string } };
+  expect(config.colors?.solar).toBe("var(--accent-color)");
+});
+
+test("GT-4: groups and PV sources open with a click, to their full height (E-3, E-7)", async () => {
+  await mountEditor(page, RICH);
+  // As the editor opens for a user: nothing built, nothing open.
+  await page.evaluate(async () => {
+    const el = (window as unknown as { __editorEl: HTMLElement }).__editorEl as HTMLElement & {
+      _builtSections: unknown;
+      _builtConsumers: unknown;
+      requestUpdate(): void;
+      updateComplete: Promise<unknown>;
+    };
+    el._builtSections = new Set();
+    el._builtConsumers = new Set();
+    el.requestUpdate();
+    await el.updateComplete;
+  });
+  const editor = page.locator(`${CARD}-editor`);
+  const open = async (selector: string) => {
+    const panel = editor.locator(selector).first();
+    await panel.locator(":scope > [slot='header']").click();
+    await page.waitForTimeout(900);
+    // Unfolded to all it holds: nothing cut off below, nothing sticking out.
+    const fits = await panel.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const last = [...el.children].at(-1)?.getBoundingClientRect() as DOMRect;
+      return { height: last.height, below: last.bottom - box.bottom, wide: last.right - box.right };
+    });
+    expect(fits.height, selector).toBeGreaterThan(40);
+    expect(fits.below, selector).toBeLessThanOrEqual(1);
+    expect(fits.wide, selector).toBeLessThanOrEqual(1);
+  };
+  await open('[data-section="entities"]');
+  await open('[data-section="entities_solar"]');
+  await open(".source-entry");
+  await open('[data-section="display"]');
+  await open('[data-section="display_lists"]');
+  await open('[data-section="display_solar"]');
 });
 
 test("GT-5: the preview in the dialog follows a change", async () => {

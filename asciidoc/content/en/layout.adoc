@@ -50,8 +50,9 @@ battery on its left. Without a battery it looks like Triangle · house centre.
 
 == Setting it
 
-In the editor, *Display* has *Arrangement* and *Line form*, right after
-appearance and content width. The line form is curved for the cross and
+In the editor, _Display → Card_ has *Arrangement* and *Line form*, right after
+appearance and content width. Line form and radial lines are also under
+_Flows → Course of the lines_ - the same settings. The line form is curved for the cross and
 straight for the other arrangements; both can be changed.
 
 *Radial lines* (`flow.radial`, in the editor _Radial lines from the circle_,
@@ -69,7 +70,7 @@ something is in the way the whole fan deforms alike: all lines bend later,
 and only where that is not enough do the exits move further apart. Consumer
 and PV lines behave the same.
 
-*Arched list* (`list.arc`, in the editor _Arched list_): the rows stand on an
+*Arched lists* (`list.arc`, in the editor under _Display → Lists_): the rows stand on an
 arc - all rows of a list, PV rows and consumers, on one arc, beside and below
 the drawing; with "Square · solar left" each side has its own. The rows in the
 middle of the list stay out, the others move in towards the drawing, by at
@@ -78,10 +79,10 @@ lists and narrow cards therefore get only a flat arc. Names and values then
 no longer stand in line. The two options go together, and each works alone.
 
 [.only-light]
-image::editor-layout-en-light.png["Arrangement and line form in the Display section",490]
+image::editor-layout-en-light.png["Arrangement and line form in the sub-group Card",490]
 
 [.only-dark]
-image::editor-layout-en-dark.png["Arrangement and line form in the Display section",490]
+image::editor-layout-en-dark.png["Arrangement and line form in the sub-group Card",490]
 
 In the energy mode the arrows at grid and battery point towards the middle of
 the drawing when energy was imported or discharged, and away from it for
@@ -106,7 +107,7 @@ title, quick buttons, drawing and list together as one block; the card's
 background stays the full width. `content.align` places the block left, in the
 centre (default) or right. On a card narrower than the value nothing changes.
 
-In the editor: _Display → Maximum content width_; the alignment appears once a
+In the editor: _Display → Card → Maximum content width_; the alignment appears once a
 width is set.
 
 [source,yaml]

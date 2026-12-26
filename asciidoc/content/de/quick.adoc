@@ -34,8 +34,8 @@ Werte außer der Augenblicksansicht nennt der Kopf („Ø 15 min“, „Energie:
 Monat“), damit niemand sie für einen Live-Wert hält.
 
 Im Editor hat jeder Quick-Button einen Teil in der Gruppe *Quick-Buttons*: die
-Häkchen der Werte und den Schalter *Aufklappen*; ganz oben steht die
-*Darstellung* für alle zusammen.
+Häkchen der Werte und den Schalter *Aufklappen*; ganz oben steht das
+*Aussehen* für alle zusammen.
 
 [.only-light]
 image::editor-quick-de-light.png["Die Gruppe Quick-Buttons",490]
@@ -65,11 +65,11 @@ eigenen `path` - nach dem Umsortieren der Ansichten startet sie einmal von vorn.
 Mittelwerte gibt es nur für die Leistung: Ohne `power` in `energy_periods`
 mittelt die Karte nie. In einem Zeitraum ist die Glättung ausgegraut.
 
-*Aufklappen und Darstellung.* Statt eines Buttons, der bei jedem Tipp
+*Aufklappen und Aussehen.* Statt eines Buttons, der bei jedem Tipp
 weiterschaltet, kann jeder Quick-Button alle seine Werte nebeneinander zeigen:
 im Editor in seinem Teil der Schalter *Aufklappen*, in YAML
 `view.expanded: ++[++modes, energy_periods, pv_scales, scope++]++`. Ein Tipp wählt dann
-den Wert direkt. Unter *Alle Quick-Buttons* bestimmt *Darstellung*, wie sie
+den Wert direkt. Unter *Alle Quick-Buttons* bestimmt *Aussehen*, wie sie
 aussehen: *Segment-Buttons* (eine Leiste je Quick-Button, der gewählte Wert
 gefüllt), *Segment-Buttons kompakt* (dieselbe Leiste, flacher – auch die
 Buttons zum Durchschalten) oder *Einzel-Buttons* (jeder Wert ein eigener

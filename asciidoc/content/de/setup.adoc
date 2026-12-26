@@ -19,6 +19,11 @@ Leistungs-Entität. Die Auswahl darüber legt die Form fest: *Eine Entität*,
 *Zwei Entitäten*, *Abgeleitet aus den anderen Größen* oder bei der PV *Mehrere
 Quellen (je Wechselrichter)*. Mit Batterie kommt der *Ladezustand* dazu.
 
+Gibt es bei Netz oder Batterie getrennte Sensoren für beide Richtungen, wähle
+*Zwei Entitäten*. Mit nur einem Sensor zeigt der
+link:energy.html[Energie-Modus] beim Netz nur die Differenz aus Bezug und
+Einspeisung und bei der Batterie nichts.
+
 [.only-light]
 image::editor-entities-de-light.png["Der Abschnitt Basis-Entitäten",490]
 

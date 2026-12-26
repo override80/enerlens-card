@@ -377,7 +377,7 @@ describe("editor - colours, icons and thresholds", () => {
     expect(findField(hidden, "list_consumer_frame")).toBeUndefined();
   });
 
-  it("offers the PV frame only with the PV list on, right below the consumer frame (LZ-8)", async () => {
+  it("offers the PV frame only with the PV list on, beside its switch (LZ-8, E-7)", async () => {
     const without = await mount({
       type: "custom:enerlens-card",
       entities: { solar: ["sensor.pv1", "sensor.pv2"], grid: "sensor.grid" },
@@ -398,7 +398,11 @@ describe("editor - colours, icons and thresholds", () => {
         }
       };
       for (const each of forms(el)) walk(each.schema ?? []);
-      expect(names.indexOf("list_solar_frame")).toBe(names.indexOf("list_consumer_frame") + 1);
+      // With its own list since 26.12.2026, no longer below the consumers' frame.
+      const several = Array.isArray(solar);
+      expect(names.indexOf("list_solar_frame")).toBe(
+        names.indexOf(several ? "list_solar_always" : "list_solar") + 1,
+      );
     }
   });
 
@@ -590,7 +594,7 @@ describe("editor - colours, icons and thresholds", () => {
     expect(on.flow).toEqual({ lines: "straight", min_w: 5 });
   });
 
-  it("offers the arc switch beside the frame switch, named in both languages (LZ-17)", async () => {
+  it("offers the arc switch for all lists, named in both languages (LZ-17, E-7)", async () => {
     const el = await mount({
       type: "custom:enerlens-card",
       entities: { solar: "sensor.solar", grid: "sensor.grid" },
@@ -606,7 +610,7 @@ describe("editor - colours, icons and thresholds", () => {
     for (const each of forms(el)) walk(each.schema ?? []);
     expect(findField(el, "list_arc")).toBeDefined();
     expect(names).toContain("list_arc");
-    expect(names.indexOf("list_arc")).toBe(names.indexOf("list_consumer_frame") + 1);
+    expect(names.indexOf("list_arc")).toBe(names.indexOf("list_always_below") + 1);
     const de = (await import("../src/translations/de.json")).default as unknown as Record<
       string,
       Record<string, string>
@@ -619,8 +623,8 @@ describe("editor - colours, icons and thresholds", () => {
       Object.values(j)
         .filter((v) => typeof v === "object" && v.list_arc !== undefined)
         .map((v) => v.list_arc);
-    expect(labels(de)).toContain("Bogenförmige Liste");
-    expect(labels(en)).toContain("Arched list");
+    expect(labels(de)).toContain("Bogenförmige Listen");
+    expect(labels(en)).toContain("Arched lists");
   });
 
   it("writes the ring animation, and keeps it when something else changes (R-4)", async () => {
@@ -929,7 +933,7 @@ describe("editor - the colour rows (REQ C-1, E-3)", () => {
       if (!id.startsWith("node:")) continue;
       out[id.slice(5)] = {
         swatch,
-        text: node.querySelector("ha-textfield") as Row["text"],
+        text: node.querySelector("input.css-input") as Row["text"],
         reset: node.querySelector("button.reset") as HTMLButtonElement,
       };
     }
@@ -1048,7 +1052,7 @@ describe("editor - a colour row folds its CSS field out (REQ E-3)", () => {
       css: node.querySelector(".css") as HTMLElement,
       more: node.querySelector("button.more") as HTMLButtonElement,
       body: node.querySelector(".body") as HTMLElement,
-      text: node.querySelector("ha-textfield") as Parts["text"],
+      text: node.querySelector("input.css-input") as Parts["text"],
     };
   }
 
@@ -1244,7 +1248,7 @@ describe("editor - every colour the card has (REQ C-1, C-3, C-4)", () => {
   }
 
   const typeInto = (row: HTMLElement, value: string): void => {
-    const field = row.querySelector("ha-textfield") as HTMLElement & { value?: string };
+    const field = row.querySelector("input.css-input") as HTMLElement & { value?: string };
     field.value = value;
     field.dispatchEvent(new Event("input"));
   };
@@ -1363,10 +1367,12 @@ describe("editor - every colour the card has (REQ C-1, C-3, C-4)", () => {
 
     it("will not go below the two stops a gradient needs", async () => {
       const el = await mount(WITH_CONSUMERS);
-      // The ends carry no remove button at all - there is nothing to press.
-      expect(rowOf(el, "stop:0").querySelectorAll("button.reset")).toHaveLength(1);
+      // The ends carry no remove button at all - there is nothing to press. Nor
+      // is there one for the default: a stop has none (C-3), and the button that
+      // stood there until 26.12.2026 did nothing.
+      expect(rowOf(el, "stop:0").querySelectorAll("button.reset")).toHaveLength(0);
       const middle = rowOf(el, "stop:1").querySelectorAll("button.reset");
-      expect(middle).toHaveLength(2);
+      expect(middle).toHaveLength(1);
     });
   });
 });

@@ -7,6 +7,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import type { HomeAssistant, RawConfig } from "../src/types";
+import { unfoldAll } from "./editor-panels";
 
 type Editor = HTMLElement & {
   setConfig: (c: RawConfig) => void;
@@ -48,12 +49,8 @@ async function mount(extra: Record<string, unknown> = {}): Promise<Editor> {
   } as RawConfig);
   document.body.appendChild(el);
   await settle(el);
-  for (let i = 0; i < 2; i++) {
-    for (const p of el.shadowRoot?.querySelectorAll(".section, .consumer") ?? []) {
-      p.dispatchEvent(new CustomEvent("expanded-will-change", { detail: { expanded: true } }));
-    }
-    await settle(el);
-  }
+  await unfoldAll(el);
+  await settle(el);
   return el;
 }
 

@@ -9,16 +9,18 @@ share, and each one can have its own row in the list.
 
 == Adding several sources
 
-In the editor, under *Main entities*, choose *Several sources (one per
-inverter)* for PV. The section *PV sources* appears below it: for each source
-the power entity, a name, the peak power in kWp and an icon. *Add source* adds
-the next one.
+In the editor, under _Main entities → Solar_, choose *Several sources (one per
+inverter)*. The *PV sources* appear right below, one entry to unfold for each:
+the power entity, a name, the peak power in kWp and an icon. *Flip sign* is for
+a sensor that reports generation as a negative number. *Add source* adds the
+next one. Each source's colour is under _Colours → PV sources_; without one of
+its own the card uses orange tones.
 
 [.only-light]
-image::editor-pv-sources-en-light.png["The PV sources section with roof and balcony",490]
+image::editor-pv-sources-en-light.png["The PV sources roof and balcony under Main entities, Solar",490]
 
 [.only-dark]
-image::editor-pv-sources-en-dark.png["The PV sources section with roof and balcony",490]
+image::editor-pv-sources-en-dark.png["The PV sources roof and balcony under Main entities, Solar",490]
 
 No sum entity is needed. At night micro-inverters often report as
 unavailable; the card counts a source whose last value was close to zero as 0,
@@ -41,8 +43,9 @@ sees the balcony plant's feed-in anyway.
 
 == Ring and rows
 
-Under *Display* there are two switches for the sources: *Show PV ring*
-(default: on) and *Show PV list* (default: off). The PV rows sort like
+There are two switches for the sources: *Show PV ring* under _Display → Rings_
+(default: on) and *Show PV list* under _Display → Lists → PV list_ (default:
+off). The PV rows sort like
 the consumers and have their own fan to the PV node. They stand above the
 consumers, with “Square · solar left” left of the drawing.
 
@@ -57,10 +60,10 @@ in its source's colour, independent of the consumers' frame. See
 link:consumers.html[Extra values at the consumers].
 
 [.only-light]
-image::editor-pv-display-en-light.png["The switches for consumer list, PV list and rings",490]
+image::editor-pv-display-en-light.png["The switches of the PV list",490]
 
 [.only-dark]
-image::editor-pv-display-en-dark.png["The switches for consumer list, PV list and rings",490]
+image::editor-pv-display-en-dark.png["The switches of the PV list",490]
 
 With the peak power entered for every source, the card offers one more
 button: *100%* shows the shares on the ring, *% kWp* the power relative to the

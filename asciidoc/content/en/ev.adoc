@@ -34,7 +34,8 @@ consumers:
       idle_value: ring                       # without power show the charge
 ----
 
-In the editor the consumer unfolds; under *Display* are *Position in the list*,
+In the editor the consumer unfolds; under *Shown in the list* are *Position in
+the list*,
 *Show in the list* with the condition and, under *Indicators*, the *Ring* with
 the state of charge entity:
 

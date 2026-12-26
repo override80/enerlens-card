@@ -10,16 +10,19 @@ als eigene Zeile in der Liste.
 
 == Mehrere Quellen eintragen
 
-Im Editor unter *Basis-Entitäten* bei der PV *Mehrere Quellen (je
-Wechselrichter)* wählen. Darunter erscheint der Abschnitt *PV-Quellen*: je
-Quelle die Leistungs-Entität, ein Name, die Spitzenleistung in kWp und ein
-Icon. Mit *Quelle hinzufügen* kommt die nächste dazu.
+Im Editor unter _Basis-Entitäten → PV_ *Mehrere Quellen (je Wechselrichter)*
+wählen. Direkt darunter erscheinen die *PV-Quellen*, je Quelle ein Eintrag zum
+Aufklappen: die Leistungs-Entität, ein Name, die Spitzenleistung in kWp und ein
+Icon. Meldet ein Sensor die Erzeugung als negative Zahl, hilft *Vorzeichen
+umdrehen*. Mit *Quelle hinzufügen* kommt die nächste dazu. Die Farbe jeder
+Quelle steht unter _Farben → PV-Quellen_; ohne eigene Farbe nimmt die Karte
+Orange-Töne.
 
 [.only-light]
-image::editor-pv-sources-de-light.png["Der Abschnitt PV-Quellen mit Dach und Balkon",490]
+image::editor-pv-sources-de-light.png["Die PV-Quellen Dach und Balkon unter Basis-Entitäten, PV",490]
 
 [.only-dark]
-image::editor-pv-sources-de-dark.png["Der Abschnitt PV-Quellen mit Dach und Balkon",490]
+image::editor-pv-sources-de-dark.png["Die PV-Quellen Dach und Balkon unter Basis-Entitäten, PV",490]
 
 Eine Summen-Entität braucht es dafür nicht. Nachts melden sich
 Mikro-Wechselrichter oft als nicht verfügbar; die Karte zählt eine Quelle,
@@ -44,8 +47,9 @@ die Einspeisung des Balkonkraftwerks ohnehin.
 
 == Ring und Zeilen
 
-Unter *Darstellung* stehen zwei Schalter für die Quellen: *PV-Ring anzeigen*
-(Standard: an) und *PV-Liste anzeigen* (Standard: aus). Die PV-Zeilen
+Zwei Schalter gibt es für die Quellen: *PV-Ring anzeigen* unter _Darstellung →
+Ringe_ (Standard: an) und *PV-Liste anzeigen* unter _Darstellung → Listen →
+PV-Liste_ (Standard: aus). Die PV-Zeilen
 sortieren sich wie die Verbraucher und haben ihren eigenen Fächer zum
 PV-Knoten. Sie stehen über den Verbrauchern, bei „Quadrat · PV links“ links der
 Zeichnung.
@@ -62,10 +66,10 @@ Rahmen in der Farbe ihrer Quelle, unabhängig vom Rahmen der Verbraucher. Siehe
 link:consumers.html[Zusatzwerte an den Verbrauchern].
 
 [.only-light]
-image::editor-pv-display-de-light.png["Die Schalter für Verbraucherliste, PV-Liste und Ringe",490]
+image::editor-pv-display-de-light.png["Die Schalter der PV-Liste",490]
 
 [.only-dark]
-image::editor-pv-display-de-dark.png["Die Schalter für Verbraucherliste, PV-Liste und Ringe",490]
+image::editor-pv-display-de-dark.png["Die Schalter der PV-Liste",490]
 
 Ist bei jeder Quelle die Spitzenleistung eingetragen, bietet die Karte einen
 weiteren Knopf: *100 %* zeigt die Anteile am Ring, *% kWp* die Leistung im

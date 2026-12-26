@@ -32,6 +32,7 @@ import {
   type ConfigNote,
   ENERGY_CHOICES,
   NUMBER_LIMITS,
+  SOLAR_PALETTE,
   dashboardCards,
   memoryIdOf,
   newMemoryId,
@@ -69,10 +70,8 @@ const QUANTITIES = ["solar", "grid", "house", "battery"] as const;
 
 /** Where the consumer panel goes between the form pieces (REQ E-4). */
 const CONSUMERS_SLOT = "consumers_slot";
-/** Where the PV sources' panel goes, right after the quantities (PV-9). */
-const SOLAR_SLOT = "solar_slot";
 
-/** The fields of one PV source (PV-1, PV-3, PV-9); its colour lives in YAML. */
+/** The fields of one PV source (PV-1, PV-3, PV-9); its colour is with the others. */
 function sourceSchema() {
   return [
     { name: "entity", required: true, selector: { entity: { filter: POWER_FILTER } } },
@@ -83,6 +82,7 @@ function sourceSchema() {
     },
     { name: "icon", selector: { icon: {} } },
     { name: "excluded", selector: { boolean: {} } },
+    { name: "invert", selector: { boolean: {} } },
   ];
 }
 
@@ -1807,8 +1807,8 @@ function weightSelector(t: (key: string) => string) {
 }
 
 /**
- * One node's section in "Beschriftung & Zusatzwerte" (REQ Z-10): the two switches, then each field
- * with its entity first - its other settings appear once the entity is there,
+ * One node's section in the labels' group (REQ Z-10): its name, its icon and the
+ * state word, then each extra field with its entity first - its other settings appear once the entity is there,
  * because a field without one is dropped and would take them along (E-1).
  */
 function nodeSchema(
@@ -1818,7 +1818,10 @@ function nodeSchema(
   t: (key: string) => string,
 ) {
   const p = `node_${quantity}_`;
-  const fields: Record<string, unknown>[] = [{ name: `${p}show_name`, selector: { boolean: {} } }];
+  const fields: Record<string, unknown>[] = [
+    { name: `${p}show_name`, selector: { boolean: {} } },
+    { name: `icon_${quantity}`, selector: { icon: {} } },
+  ];
   if (hasStateWord(quantity)) fields.push({ name: `${p}show_state`, selector: { boolean: {} } });
   for (const place of PLACES) {
     if (!hasPlace(quantity, place)) continue;
@@ -1870,6 +1873,34 @@ function nodeSchema(
  * further down, under "Farben" - on a phone that was not to be found (Z-10).
  */
 const COLORS_HINT = { name: "colors_hint", type: "constant" };
+
+/** A group, or a group inside one: the editor draws both itself (_renderGroup). */
+function group(name: string, title: string, fields: unknown[]): Record<string, unknown> {
+  return { name, type: "expandable", flatten: true, title, schema: fields };
+}
+
+/**
+ * How the lines run (AN-2, AN-6) - drawn twice, with the card's look and with
+ * the flows, since people look for it in both (E-7, Markus 26.12.2026). Both
+ * forms carry the same data, so they always show the same.
+ */
+function lineFields(t: (key: string) => string): Record<string, unknown>[] {
+  return [
+    {
+      name: "flow_lines",
+      selector: {
+        select: {
+          mode: "dropdown",
+          options: [
+            { value: "curved", label: t("lines_curved") },
+            { value: "straight", label: t("lines_straight") },
+          ],
+        },
+      },
+    },
+    { name: "flow_radial", selector: { boolean: {} } },
+  ];
+}
 
 /**
  * The deprecated `view.show_selector: false` as quick buttons with one value
@@ -2108,12 +2139,6 @@ function schema(hass: HomeAssistant, flat: FlatRecord) {
         COLORS_HINT,
       ],
     },
-    // Several PV sources have their panel here, like the consumers (PV-9) -
-    // after the main entities' labels, which belong to those (Markus 27.10.2026).
-    // Keep it straight before the consumers' slot: _renderBody splits the
-    // groups around it, and anything between the two would be rebuilt when
-    // the PV source is switched (E-3).
-    ...(sources ? [{ name: SOLAR_SLOT, type: "constant" }] : []),
     // The consumers have a panel of their own, drawn between the form pieces
     // (REQ E-4): the object selector could not unfold a section inside an entry
     // or react to the entity chosen in it. Marked here so render() knows where.
@@ -2129,21 +2154,11 @@ function schema(hass: HomeAssistant, flat: FlatRecord) {
         { name: "grid_status_ok", selector: stateSelector },
       ],
     },
-    {
-      name: "display",
-      type: "expandable",
-      flatten: true,
-      title: t("display"),
-      /*
-       * "Ansicht" used to be a group of its own, next to this one. Both said
-       * how the card looks, and nobody could tell which of the two held the
-       * setting they were after - so they are one group, read top to bottom:
-       * the card's own ground, what it shows at all, the list, how numbers are
-       * written, the bar above it, and how often it refreshes.
-       */
-      schema: [
-        // The card's look and its width first, then the arrangement, so the
-        // switches below stand together (Markus 13.11.2026).
+    // Four sub-groups (E-7): with everything in one run, nobody could tell where
+    // a setting was. Each list has a sub-group of its own inside "Lists" -
+    // lists for battery and grid may follow (Markus 25.12.2026).
+    group("display", t("display"), [
+      group("display_card", t("display_card"), [
         {
           name: "appearance",
           selector: {
@@ -2198,43 +2213,21 @@ function schema(hass: HomeAssistant, flat: FlatRecord) {
             },
           },
         },
-        {
-          name: "flow_lines",
-          selector: {
-            select: {
-              mode: "dropdown",
-              options: [
-                { value: "curved", label: t("lines_curved") },
-                { value: "straight", label: t("lines_straight") },
-              ],
-            },
-          },
-        },
-        { name: "flow_radial", selector: { boolean: {} } },
-        { name: "list_enabled", selector: { boolean: {} } },
-        // The PV list: for one entity or a list, not for a derived PV (PV-11).
-        ...(pvRows ? [{ name: "list_solar", selector: { boolean: {} } }] : []),
-        // Every source always: only where there are several to filter (PV-11).
-        ...(sources && sourceRows.length > 1 && flat.list_solar === true
-          ? [{ name: "list_solar_always", selector: { boolean: {} } }]
-          : []),
+        ...lineFields(t),
+      ]),
+      group("display_lists", t("display_lists"), [
+        // What holds for every list first, then a sub-group per list.
         { name: "list_always_below", selector: { boolean: {} } },
-        // The two frames right below each other, each with its list only (LZ-8).
-        ...(flat.list_enabled !== false
-          ? [{ name: "list_consumer_frame", selector: { boolean: {} } }]
-          : []),
-        ...(pvRows && flat.list_solar === true
-          ? [{ name: "list_solar_frame", selector: { boolean: {} } }]
-          : []),
         { name: "list_arc", selector: { boolean: {} } },
-        // The history line (LZ-18): the consumers' switch with their list, the
-        // PV rows' with theirs; place and hours once a line is on.
-        ...(flat.list_enabled !== false
-          ? [{ name: "list_history_consumers", selector: { boolean: {} } }]
-          : []),
-        ...(pvRows && flat.list_solar === true
-          ? [{ name: "list_history_solar", selector: { boolean: {} } }]
-          : []),
+        {
+          name: "min_consumer_w",
+          selector: { number: { ...limitsOf("min_consumer_w"), mode: "box" } },
+        },
+        {
+          name: "update_interval_s",
+          selector: { number: { ...limitsOf("update_interval_s"), mode: "box" } },
+        },
+        // The history line's place and hours, once a list has one (LZ-18).
         ...(flat.list_history_consumers === true || flat.list_history_solar === true
           ? [
               {
@@ -2265,6 +2258,48 @@ function schema(hass: HomeAssistant, flat: FlatRecord) {
               },
             ]
           : []),
+        group("display_consumers", t("display_consumers"), [
+          { name: "list_enabled", selector: { boolean: {} } },
+          // Each only with its list (LZ-8, LZ-18).
+          ...(flat.list_enabled !== false
+            ? [
+                { name: "list_consumer_frame", selector: { boolean: {} } },
+                { name: "list_history_consumers", selector: { boolean: {} } },
+              ]
+            : []),
+          {
+            name: "max_consumers",
+            selector: { number: { ...limitsOf("max_consumers"), mode: "box" } },
+          },
+          // The rest's name and icon are set in its entry of the consumer list
+          // (L-21) - unless that list is something the form cannot show (#19).
+          ...(restInList
+            ? []
+            : [
+                { name: "rest_label", selector: { text: {} } },
+                { name: "icon_rest", selector: { icon: {} } },
+              ]),
+        ]),
+        // The PV list: for one entity or a list, not for a derived PV (PV-11).
+        ...(pvRows
+          ? [
+              group("display_solar", t("display_solar"), [
+                { name: "list_solar", selector: { boolean: {} } },
+                // Every source always: only where there are several to filter (PV-11).
+                ...(sources && sourceRows.length > 1 && flat.list_solar === true
+                  ? [{ name: "list_solar_always", selector: { boolean: {} } }]
+                  : []),
+                ...(flat.list_solar === true
+                  ? [
+                      { name: "list_solar_frame", selector: { boolean: {} } },
+                      { name: "list_history_solar", selector: { boolean: {} } },
+                    ]
+                  : []),
+              ]),
+            ]
+          : []),
+      ]),
+      group("display_rings", t("display_rings"), [
         { name: "ring_enabled", selector: { boolean: {} } },
         ...(sources ? [{ name: "ring_solar", selector: { boolean: {} } }] : []),
         {
@@ -2280,17 +2315,8 @@ function schema(hass: HomeAssistant, flat: FlatRecord) {
             },
           },
         },
-        {
-          name: "max_consumers",
-          selector: { number: { ...limitsOf("max_consumers"), mode: "box" } },
-        },
-        {
-          name: "min_consumer_w",
-          selector: { number: { ...limitsOf("min_consumer_w"), mode: "box" } },
-        },
-        // The rest's name is set in its entry of the consumer list (L-21) -
-        // unless that list is something the form cannot show (issue #19).
-        ...(restInList ? [] : [{ name: "rest_label", selector: { text: {} } }]),
+      ]),
+      group("display_figures", t("display_figures"), [
         {
           name: "power_unit",
           selector: {
@@ -2341,12 +2367,8 @@ function schema(hass: HomeAssistant, flat: FlatRecord) {
                 },
               },
             ]),
-        {
-          name: "update_interval_s",
-          selector: { number: { ...limitsOf("update_interval_s"), mode: "box" } },
-        },
-      ],
-    },
+      ]),
+    ]),
     // One group for the quick buttons (QB-1, QB-6), a part per button: what it
     // offers, and where it starts when it offers more than one value. One
     // group, not three - Markus 22.10.2026: "ist das nicht etwas viel?"
@@ -2596,18 +2618,8 @@ function schema(hass: HomeAssistant, flat: FlatRecord) {
             },
           ],
         },
+        group("flow_course", t("flow_course"), lineFields(t)),
       ],
-    },
-    {
-      name: "icons",
-      type: "expandable",
-      flatten: true,
-      title: t("icons"),
-      // The rest's icon is set in its entry of the consumer list (L-21).
-      schema: ICON_KEYS.filter((key) => key !== "rest" || !restInList).map((key) => ({
-        name: `icon_${key}`,
-        selector: { icon: {} },
-      })),
     },
   ];
 }
@@ -2659,6 +2671,8 @@ class EnerLensCardEditor extends LitElement {
    * switch a trap. Nothing renders from this, so it needs no reactivity.
    */
   private _lastDotColor?: string;
+  /** The colour as the CSS field in use was entered: back when it is left empty. */
+  private _colorBefore?: string;
   /**
    * The open colour wheel, if any. It lives in our own shadow root rather than
    * in <input type="color">: that one opens an operating-system popup outside
@@ -2676,11 +2690,14 @@ class EnerLensCardEditor extends LitElement {
    * from outside with a different length.
    */
   private _consumerKeys: number[] = [];
+  /** The same for the PV sources (PV-9), counted from the same number: one set
+   *  of open and of built entries serves both lists. */
+  private _sourceKeys: number[] = [];
   private _nextConsumerKey = 0;
-  /** Keys of the unfolded consumer entries. */
+  /** Keys of the unfolded entries, consumers and PV sources. */
   private _openConsumers: ReadonlySet<number> = new Set();
   /**
-   * Sections and consumer entries that have been unfolded at least once. Only
+   * Groups, sub-groups and entries that have been unfolded at least once. Only
    * these carry their ha-form (REQ E-3, EL-I2): ha-form builds the fields of
    * folded groups too, and every entity picker walks all entities of the
    * installation - 47 of them made a cold first open take 1.6 s in Firefox,
@@ -2690,7 +2707,7 @@ class EnerLensCardEditor extends LitElement {
   private _builtSections: ReadonlySet<string> = new Set();
   private _builtConsumers: ReadonlySet<number> = new Set();
   /**
-   * The editor's own groups that are unfolded, by name - kept here, not only
+   * The editor's groups and sub-groups that are unfolded, by name - kept here, not only
    * in the panel, so a group stays open whatever is drawn around it (E-3,
    * Markus 23.11.2026: picking "Mehrere Quellen" folded every group).
    */
@@ -2704,16 +2721,19 @@ class EnerLensCardEditor extends LitElement {
 
   /**
    * Colour rows are named by their place in a list (`consumer:1`,
-   * `indicator:1:ring`, `stop:2`); when the list changes, an open field and
+   * `indicator:1:ring`, `source:0`, `stop:2`); when the list changes, an open field and
    * the open wheel move with their entry, or close with it (E-3).
    */
-  private _remapColors(kind: "consumer" | "stop", to: (index: number) => number | undefined): void {
+  private _remapColors(
+    kind: "consumer" | "source" | "stop",
+    to: (index: number) => number | undefined,
+  ): void {
     const move = (id: string): string | undefined => {
       const parts = id.split(":");
       const own =
         kind === "consumer"
           ? parts[0] === "consumer" || parts[0] === "indicator"
-          : parts[0] === "stop";
+          : parts[0] === kind;
       if (!own) return id;
       const next = to(Number(parts[1]));
       if (next === undefined) return undefined;
@@ -2761,8 +2781,10 @@ class EnerLensCardEditor extends LitElement {
       // A list from outside is a list of its own: fresh keys, all folded,
       // its colour rows closed - and the stops' too, which may differ.
       this._consumerKeys = [];
+      this._sourceKeys = [];
       this._openConsumers = new Set();
       this._remapColors("consumer", () => undefined);
+      this._remapColors("source", () => undefined);
       this._remapColors("stop", () => undefined);
       this._valuesOpen = new Map();
     }
@@ -2835,7 +2857,9 @@ class EnerLensCardEditor extends LitElement {
     if (name.endsWith("_source"))
       return localize(`editor.${name.replace(/_source$/, "")}`, this.hass);
     if (name.endsWith("_invert")) return localize("editor.invert", this.hass);
-    if (name.startsWith("icon_")) return localize(`editor.${name.slice(5)}`, this.hass);
+    // The node is the section around it (Z-10).
+    if (name.startsWith("icon_"))
+      return localize(`editor.${name === "icon_rest" ? "rest_icon" : "node_icon"}`, this.hass);
     if (QUANTITIES.includes(name as Quantity)) return localize("editor.entity", this.hass);
     if (name === "list_always_below" && this._bothLists())
       return localize("editor.list_always_below_both", this.hass);
@@ -2871,14 +2895,25 @@ class EnerLensCardEditor extends LitElement {
     if (item.name.startsWith("color_")) key = "editor_help.color";
     if (item.name === "list_always_below" && this._bothLists())
       key = "editor_help.list_always_below_both";
-    if (item.name.endsWith("_source")) {
-      const flat = (this._flat ?? {}) as FlatRecord;
-      if (flat[item.name] !== "derived") return "";
-      key = "editor_help.derived";
-    }
+    if (item.name.endsWith("_source")) return this._sourceHelp(item.name.slice(0, -7) as Quantity);
     const text = localize(key, this.hass);
     return text === key ? "" : text;
   };
+
+  /**
+   * Under the choice of a quantity's source: what "derived" does, and for grid
+   * and battery what the energy mode makes of the choice - with one signed
+   * sensor it cannot tell the directions apart, with a derived one there is
+   * none (EM-3, E-7).
+   */
+  private _sourceHelp(quantity: Quantity): string {
+    const source = ((this._flat ?? {}) as FlatRecord)[`${quantity}_source`];
+    const both = quantity === "grid" || quantity === "battery";
+    if (source === "entity" && both) return localize(`editor_help.${quantity}_one`, this.hass);
+    if (source !== "derived") return "";
+    const text = localize("editor_help.derived", this.hass);
+    return both ? `${text} ${localize("editor_help.derived_no_energy", this.hass)}` : text;
+  }
 
   /** The form's data: the quick buttons' defaults shown ticked (QB-2). One
    *  object per flat config, so every piece of the form carries the same. */
@@ -2915,13 +2950,11 @@ class EnerLensCardEditor extends LitElement {
   private _emit(changed: FlatConfig): void {
     if (!this._config) return;
     let flat = changed;
-    // Several PV sources chosen just now: their group opens, that is where
-    // the next step is (Markus 23.11.2026).
+    // Several PV sources chosen just now: they appear right below the choice.
     if (
       (flat as FlatRecord).solar_source === "sources" &&
       (this._flat as FlatRecord | undefined)?.solar_source !== "sources"
     ) {
-      this._openPanels = new Set([...this._openPanels, "solar_sources"]);
       // The entity chosen so far is the first source, inverted as it was, so
       // nobody picks it twice (C2, Markus 24.11.2026) - only one the user had
       // under "one entity" in a configuration the card accepted: not one left
@@ -2944,6 +2977,10 @@ class EnerLensCardEditor extends LitElement {
             }
           : { excluded: false };
         flat = { ...record, solar_sources: [first] } as FlatConfig;
+        this._sourceKeys = [this._nextConsumerKey++];
+        this._remapColors("source", () => undefined);
+        // Empty, it is the next step (E-3); a sensor carried over is done.
+        if (!carried) this._openEntry(this._sourceKeys[0]);
       }
     }
     this._flat = flat;
@@ -3011,8 +3048,8 @@ class EnerLensCardEditor extends LitElement {
   };
 
   /**
-   * Every colour the card has, in one panel: the seven nodes, the extra values
-   * (Z-6), the dots, one row per consumer, and the state-of-charge gradient.
+   * Every colour the card has, in one panel: the seven nodes, the PV sources
+   * (PV-9), the extra values (Z-6), the dots, one row per consumer, and the state-of-charge gradient.
    * ha-form has no row that carries a swatch next to the text a theme variable
    * needs, and dropping the text would cost var(--energy-solar-color) (REQ C-1)
    * - so the colours are gathered here instead of being spread across editors.
@@ -3040,7 +3077,7 @@ class EnerLensCardEditor extends LitElement {
           }
           <p class="hint">${localize("editor_help.color", this.hass)}</p>
           ${COLOR_KEYS.map((key) => this._renderNodeColor(key))}
-          ${this._renderExtraColors()}
+          ${this._renderSourceColors()} ${this._renderExtraColors()}
           ${this._renderDotColor()} ${this._renderArrowColors()} ${this._renderConsumerColors()}
           ${this._renderSocStops()}
         </div>
@@ -3136,6 +3173,13 @@ class EnerLensCardEditor extends LitElement {
               // Only ever shown with a colour set, so the empty state the
               // preset stands for cannot come up here.
               preset: DOT_COLOR_SEED,
+              // Emptied to type another one, the row must stay under the
+              // fingers (P-13); the tick and this button clear the colour.
+              required: true,
+              onReset: () => {
+                this._lastDotColor = raw as string;
+                this._setFlat("dot_color", "");
+              },
             })
           : nothing
       }
@@ -3164,6 +3208,25 @@ class EnerLensCardEditor extends LitElement {
         <span>${localize("editor.arrow_colors_red_green", this.hass)}</span>
       </label>
     `;
+  }
+
+  /** One row per PV source with an entity (PV-9, E-7); empty = its orange tone. */
+  private _renderSourceColors(): TemplateResult | string {
+    if ((this._flat as FlatRecord | undefined)?.solar_source !== "sources") return "";
+    const rows = this._sourceRows();
+    if (!rows.some((row) => nonEmpty(row.entity))) return "";
+    return html`${this._group(localize("editor.solar_sources", this.hass))}
+      ${rows.map((row, index) => {
+        if (!nonEmpty(row.entity)) return nothing;
+        const name = this._sourceName(row);
+        return this._colorRow({
+          id: `source:${index}`,
+          label: name,
+          name,
+          value: typeof row.color === "string" ? row.color : "",
+          preset: this._sourcePreset(rows, index),
+        });
+      })}`;
   }
 
   /** One row per configured consumer. The preset is the palette colour that
@@ -3279,6 +3342,9 @@ class EnerLensCardEditor extends LitElement {
           `,
           value: stop.color,
           preset: stop.color,
+          // A stop without a colour is none (C-3), and there is no default to
+          // go back to - so no button for it either.
+          required: true,
           trail: fixed
             ? undefined
             : html`<button
@@ -3297,8 +3363,13 @@ class EnerLensCardEditor extends LitElement {
     `;
   }
 
-  /** The shared row: swatch, what it belongs to, the value, and the CSS field
-   *  folded away underneath. */
+  /**
+   * The shared row: swatch, what it belongs to, the value, and the CSS field
+   * folded away underneath. A plain input of our own - Home Assistant removed
+   * <ha-textfield>, and the row unfolded to nothing (E-7). `required`: the
+   * colour cannot be empty; an emptied field writes nothing and shows the
+   * colour that holds once it is left.
+   */
   private _colorRow(opts: {
     id: string;
     label: string;
@@ -3306,8 +3377,11 @@ class EnerLensCardEditor extends LitElement {
     value: string;
     preset: string;
     trail?: TemplateResult;
+    required?: boolean;
+    onReset?: () => void;
   }): TemplateResult {
-    const { id, label, name, value, preset, trail } = opts;
+    const { id, label, name, value, preset, trail, required } = opts;
+    const onReset = opts.onReset ?? (required ? undefined : () => this._applyColor(id, ""));
     const open = this._openColors.has(id);
     const picking = this._picker?.id === id;
     const fieldId = `color-field-${id.replace(":", "-")}`;
@@ -3343,21 +3417,48 @@ class EnerLensCardEditor extends LitElement {
         </div>
         ${picking ? this._renderPicker(hex) : ""}
         <div class="body" id=${fieldId} ?hidden=${!open}>
-          <ha-textfield
-            .label=${label}
+          <input
+            class="css-input"
+            type="text"
+            autocapitalize="off"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label=${label}
+            placeholder=${preset}
             .value=${value}
-            .placeholder=${preset}
-            @input=${(ev: Event) => this._applyColor(id, (ev.target as HTMLInputElement).value)}
-          ></ha-textfield>
-          <button
-            class="reset"
-            ?disabled=${value === ""}
-            title=${localize("editor.color_reset", this.hass)}
-            aria-label=${localize("editor.color_reset", this.hass)}
-            @click=${() => this._applyColor(id, "")}
-          >
-            <ha-icon icon="mdi:backup-restore"></ha-icon>
-          </button>
+            @input=${(ev: Event) => {
+              const typed = (ev.target as HTMLInputElement).value;
+              if (required && typed.trim() === "") return;
+              this._applyColor(id, typed);
+            }}
+            @focus=${() => {
+              this._colorBefore = value;
+            }}
+            @change=${(ev: Event) => {
+              const input = ev.target as HTMLInputElement;
+              if (!required || input.value.trim() !== "") {
+                this._colorBefore = input.value;
+                return;
+              }
+              // Deleted character by character, "#" was written on the way.
+              const before = this._colorBefore ?? value;
+              input.value = before;
+              if (before !== value) this._applyColor(id, before);
+            }}
+          />
+          ${
+            onReset
+              ? html`<button
+                  class="reset"
+                  ?disabled=${value === ""}
+                  title=${localize("editor.color_reset", this.hass)}
+                  aria-label=${localize("editor.color_reset", this.hass)}
+                  @click=${onReset}
+                >
+                  <ha-icon icon="mdi:backup-restore"></ha-icon>
+                </button>`
+              : nothing
+          }
         </div>
       </div>
     `;
@@ -3579,6 +3680,13 @@ class EnerLensCardEditor extends LitElement {
           DEFAULT_CONSUMER_PALETTE[(index - skipped) % DEFAULT_CONSUMER_PALETTE.length],
       );
     });
+    if (flat.solar_source === "sources") {
+      const sources = this._sourceRows();
+      sources.forEach((row, index) => {
+        if (nonEmpty(row.entity))
+          add(nonEmpty(row.color) ? row.color : this._sourcePreset(sources, index));
+      });
+    }
     for (const stop of this._socStops() ?? []) add(stop.color);
     // No cut: a card with a dozen consumers pushed the last of them out of a
     // list that claims to show what the card uses. Repeats are already gone,
@@ -3621,6 +3729,7 @@ class EnerLensCardEditor extends LitElement {
     if (kind === "flat") this._setFlat(rest, value);
     else if (kind === "node") this._setColor(rest as ColorKey, value);
     else if (kind === "consumer") this._setConsumerColor(Number(rest), value);
+    else if (kind === "source") this._setSourceColor(Number(rest), value);
     else if (kind === "stop") this._setStopColor(Number(rest), value);
     else if (kind === "indicator") {
       const [index, slot] = rest.split(":");
@@ -3645,6 +3754,14 @@ class EnerLensCardEditor extends LitElement {
     const { color: _previous, ...rest } = list[index] as Record<string, unknown>;
     list[index] = value.trim() === "" ? rest : { ...rest, color: value };
     this._emit({ ...flat, consumers: list } as FlatConfig);
+  }
+
+  private _setSourceColor(index: number, value: string): void {
+    const rows = [...this._sourceRows()];
+    if (!rows[index]) return;
+    const { color: _previous, ...rest } = rows[index];
+    rows[index] = value.trim() === "" ? rest : { ...rest, color: value };
+    this._writeSources(rows);
   }
 
   /**
@@ -3693,8 +3810,7 @@ class EnerLensCardEditor extends LitElement {
   }
 
   private _setStopColor(index: number, value: string): void {
-    // A stop without a colour is not a stop the card accepts, so an emptied
-    // field keeps the one it had rather than writing nothing.
+    // A stop without a colour is not a stop the card accepts (C-3).
     const stops = this._socStops();
     if (value.trim() === "" || !stops) return;
     this._writeStops(stops.map((s, i) => (i === index ? { ...s, color: value } : s)));
@@ -3869,25 +3985,12 @@ class EnerLensCardEditor extends LitElement {
     }
     const all = schema(this.hass, this._flat as FlatRecord);
     // The consumers have their own panel where the object selector used to be,
-    // and the colours keep the place they always had, between the flow
-    // settings and the icons. All form pieces carry the same data, so any one
-    // of them may report any field.
-    const solarAt = all.findIndex((item) => item.name === SOLAR_SLOT);
+    // and the colours, last, one of theirs. All form pieces carry the same
+    // data, so any one of them may report any field.
     const slot = all.findIndex((item) => item.name === CONSUMERS_SLOT);
-    const head = slot === -1 ? all : all.slice(0, slot);
-    // One template whether the PV sources have their panel or not: a second
-    // one made Lit rebuild every group, and all of them folded (E-3, Markus
-    // 23.11.2026). Only the sources' panel comes and goes.
-    const before = solarAt === -1 ? head : head.slice(0, solarAt);
-    const after = solarAt === -1 ? [] : head.slice(solarAt + 1);
-    const fields = slot === -1 ? [] : all.slice(slot + 1);
-    const cut = fields.findIndex((item) => item.name === "icons");
-    const split = cut === -1 ? fields.length : cut;
-    return html`${this._renderPieces(before)}${solarAt === -1 ? nothing : this._renderSources()}${this._renderPieces(
-      after,
-    )}${this._renderConsumers()}${this._renderPieces(fields.slice(0, split))}${this._renderColors()}${this._renderPieces(
-      fields.slice(split),
-    )}`;
+    return html`${this._renderPieces(all.slice(0, slot))}${this._renderConsumers()}${this._renderPieces(
+      all.slice(slot + 1),
+    )}${this._renderColors()}`;
   }
 
   /** What the card uses instead of what was typed, per form field (E-1). */
@@ -3907,7 +4010,11 @@ class EnerLensCardEditor extends LitElement {
     );
     return new Map(
       firsts.flatMap((note): [string, string][] => {
-        const name = noteField(note.field);
+        // A PV source's by its entity (PV-1): the form may hold an empty row
+        // the YAML does not have, and the places would not match.
+        const at = /^entities\.solar\[(\d+)\]\.kwp$/.exec(note.field);
+        const source = at && (config.entities?.solar as unknown as unknown[])?.[Number(at[1])];
+        const name = isRecord(source) ? `kwp:${source.entity}` : noteField(note.field);
         if (!name) return [];
         // Say what must hold, not what the card does about it (Markus 22.10.2026).
         const { min, max } = NUMBER_LIMITS[note.field.replace(/\[\d+\]/, "")] ?? { min: 0 };
@@ -3964,51 +4071,57 @@ class EnerLensCardEditor extends LitElement {
   }
 
   /**
-   * A run of schema items: plain fields go into one ha-form, each top-level
-   * group becomes a panel of our own that builds its form on first unfolding
-   * (REQ E-3, EL-I2). The groups are flattened, so the form inside reads and
-   * reports the same flat data the whole schema did.
+   * A run of schema items: plain fields go into one ha-form, each group becomes
+   * a panel of our own that builds its form on first unfolding (REQ E-3,
+   * EL-I2) - at every depth, so a red note always stands right under its field
+   * (E-1) and an open group is known to be open. The groups are flattened: the
+   * form inside reads and reports the same flat data the whole schema did.
+   *
+   * Named, not by place: a group that comes or goes must not make Lit build
+   * the ones after it anew (E-3).
    */
-  private _renderPieces(items: readonly Record<string, unknown>[]): TemplateResult[] {
-    const out: TemplateResult[] = [];
-    let plain: Record<string, unknown>[] = [];
+  private _renderPieces(items: readonly Record<string, unknown>[], level = 3): TemplateResult {
+    const pieces: {
+      key: string;
+      group?: Record<string, unknown>;
+      fields: Record<string, unknown>[];
+    }[] = [];
     for (const item of items) {
-      if (item.type !== "expandable") {
-        plain.push(item);
-        continue;
-      }
-      if (plain.length) out.push(this._form(plain));
-      plain = [];
-      out.push(this._renderSection(item));
+      const last = pieces[pieces.length - 1];
+      if (item.type === "expandable")
+        pieces.push({ key: String(item.name), group: item, fields: [] });
+      else if (last && !last.group) last.fields.push(item);
+      else pieces.push({ key: `after:${last?.key ?? ""}`, fields: [item] });
     }
-    if (plain.length) out.push(this._form(plain));
-    return out;
+    return html`${repeat(
+      pieces,
+      (piece) => piece.key,
+      (piece) => (piece.group ? this._renderGroup(piece.group, level) : this._form(piece.fields)),
+    )}`;
   }
 
   /**
-   * A group's fields: one form, or one per part under a heading of its own
-   * (the quick buttons). HA's checkboxes keep their look when only
-   * `disabled` changes, until the pointer passes over them; a new form draws
-   * them as they are (Markus 21.10.2026, smoothing locked without power).
+   * What is inside a group: its fields and sub-groups - or, for the quick
+   * buttons, one form per part under a heading of its own. HA's checkboxes
+   * keep their look when only `disabled` changes, until the pointer passes
+   * over them; a new form draws them as they are (Markus 21.10.2026,
+   * smoothing locked without power).
    */
-  private _renderParts(item: Record<string, unknown>): TemplateResult[] {
-    const parts = (item.parts as Record<string, unknown>[] | undefined) ?? [item];
-    const body = (part: Record<string, unknown>) => html`
-      ${part.notice ? html`<p class="section-notice" role="note">${part.notice}</p>` : nothing}
-      ${keyed(lockKey(part.schema), this._form(part.schema as Record<string, unknown>[]))}
-    `;
-    if (parts[0] === item) return [body(item)];
+  private _renderInside(item: Record<string, unknown>, level: number): unknown {
+    const parts = item.parts as Record<string, unknown>[] | undefined;
+    if (!parts) return this._renderPieces(item.schema as Record<string, unknown>[], level + 1);
     // Each part framed, its name on the frame: plain headings between the
     // fields did not read as three groups (Markus 22.10.2026).
     return parts.map(
       (part) => html`<fieldset class="part">
         <legend class="part-title">${part.title}</legend>
-        ${body(part)}
+        ${part.notice ? html`<p class="section-notice" role="note">${part.notice}</p>` : nothing}
+        ${keyed(lockKey(part.schema), this._form(part.schema as Record<string, unknown>[]))}
       </fieldset>`,
     );
   }
 
-  private _renderSection(item: Record<string, unknown>): TemplateResult {
+  private _renderGroup(item: Record<string, unknown>, level: number): TemplateResult {
     const name = String(item.name);
     const built = this._builtSections.has(name);
     // ha-form-expandable put the group's own help above its fields.
@@ -4017,7 +4130,7 @@ class EnerLensCardEditor extends LitElement {
     return html`
       <ha-expansion-panel
         outlined
-        class="section"
+        class=${level === 3 ? "section" : "fold"}
         data-section=${name}
         .expanded=${this._openPanels.has(name)}
         @expanded-changed=${(ev: CustomEvent<{ expanded: boolean }>) => this._panelToggled(name, ev)}
@@ -4027,10 +4140,11 @@ class EnerLensCardEditor extends LitElement {
           this._builtSections = new Set([...this._builtSections, name]);
         }}
       >
-        <div slot="header" role="heading" aria-level="3">${item.title}</div>
+        <div slot="header" role="heading" aria-level=${level}>${item.title}</div>
         <div class="section-content">
           ${description ? html`<p class="section-description">${description}</p>` : nothing}
-          ${built ? this._renderParts(item) : nothing}
+          ${built ? this._renderInside(item, level) : nothing}
+          ${built && name === "entities_solar" ? this._renderSources() : nothing}
         </div>
       </ha-expansion-panel>
     `;
@@ -4049,63 +4163,122 @@ class EnerLensCardEditor extends LitElement {
     this._emit({ ...(this._flat as FlatRecord), solar_sources: rows } as FlatConfig);
   }
 
+  /** What a source is called: its name, its sensor's, or the sensor. YAML may hold anything (#19). */
+  private _sourceName(row: SourceFormRow): string {
+    const entity = nonEmpty(row.entity) ? row.entity : "";
+    const friendly = this.hass?.states?.[entity]?.attributes?.friendly_name;
+    return (
+      (nonEmpty(row.name) && row.name.trim()) ||
+      (typeof friendly === "string" && friendly) ||
+      entity ||
+      localize("editor.source_new", this.hass)
+    );
+  }
+
+  /** The tone the card gives a source without a colour of its own (PV-10): by
+   *  its place among those written - a row without an entity is not. */
+  private _sourcePreset(rows: readonly SourceFormRow[], index: number): string {
+    const at = rows.slice(0, index).filter((row) => nonEmpty(row.entity)).length;
+    return SOLAR_PALETTE[at % SOLAR_PALETTE.length];
+  }
+
+  /** A new row stays in the form until it has an entity; the YAML only gets it then (E-1). */
+  private _addSource = (): void => {
+    const rows = this._sourceRows();
+    const key = this._nextConsumerKey++;
+    this._sourceKeys = [...this._keysFor(rows.length, this._sourceKeys), key];
+    this._openEntry(key);
+    this._writeSources([...rows, { excluded: false }]);
+  };
+
+  private _removeSource(index: number): void {
+    this._remapColors("source", (i) => (i < index ? i : i === index ? undefined : i - 1));
+    this._sourceKeys = this._sourceKeys.filter((_, i) => i !== index);
+    this._writeSources(this._sourceRows().filter((_, i) => i !== index));
+  }
+
   /**
-   * One form per source, under each other - no sorting: the card orders them
-   * by power anyway (PV-7). A new row stays in the form until it has an
-   * entity; the YAML only gets it then (E-1).
+   * The PV sources, right below the choice that brings them (PV-9): an entry
+   * to unfold each, like the consumers, but no sorting - the card orders them
+   * by power anyway (PV-7).
    */
-  private _renderSources(): TemplateResult {
+  private _renderSources(): TemplateResult | typeof nothing {
+    if ((this._flat as FlatRecord | undefined)?.solar_source !== "sources") return nothing;
     const t = (key: string) => localize(`editor.${key}`, this.hass);
     const rows = this._sourceRows();
+    const keys = this._keysFor(rows.length, this._sourceKeys);
+    return html`
+      <div class="consumers sources">
+        ${this._group(t("solar_sources"))}
+        <p class="hint">${localize("editor_help.solar_sources", this.hass)}</p>
+        ${repeat(
+          rows,
+          (_, index) => keys[index],
+          (row, index) =>
+            this._renderSource(row, index, keys[index], this._sourcePreset(rows, index)),
+        )}
+        <button class="add-consumer" type="button" @click=${this._addSource}>
+          <ha-icon icon="mdi:plus"></ha-icon>${t("source_add")}
+        </button>
+        <p class="hint">${t("colors_hint")}</p>
+      </div>
+    `;
+  }
+
+  private _renderSource(
+    row: SourceFormRow,
+    index: number,
+    key: number,
+    preset: string,
+  ): TemplateResult {
+    const t = (k: string) => localize(`editor.${k}`, this.hass);
+    const form = (schema: unknown[]) => html`<ha-form
+      .hass=${this.hass}
+      .data=${row}
+      .schema=${schema}
+      .computeLabel=${this._sourceLabel}
+      .computeHelper=${this._sourceHelper}
+      @value-changed=${(ev: CustomEvent<{ value: SourceFormRow }>) => {
+        ev.stopPropagation();
+        const next = [...this._sourceRows()];
+        next[index] = ev.detail.value;
+        this._writeSources(next);
+      }}
+    ></ha-form>`;
+    // Cut after the peak power, which may get a note - noted now or not, so
+    // the forms stay the same while typing (rule 7).
+    const fields = sourceSchema();
+    const cut = fields.findIndex((f) => f.name === "kwp") + 1;
+    const note = this._notes.get(`kwp:${row.entity}`);
     return html`
       <ha-expansion-panel
         outlined
-        class="consumers-panel sources-panel"
-        .expanded=${this._openPanels.has("solar_sources")}
-        @expanded-changed=${(ev: CustomEvent<{ expanded: boolean }>) =>
-          this._panelToggled("solar_sources", ev)}
+        class="source-entry"
+        .expanded=${this._openConsumers.has(key)}
+        @expanded-will-change=${(ev: CustomEvent<{ expanded: boolean }>) => this._buildEntry(key, ev)}
+        @expanded-changed=${(ev: CustomEvent<{ expanded: boolean }>) => this._entryToggled(key, ev)}
       >
-        <div slot="header" role="heading" aria-level="3">${t("solar_sources")}</div>
-        <div class="consumers">
-          <p class="hint">${localize("editor_help.solar_sources", this.hass)}</p>
-          ${rows.map(
-            (raw, index) => html`<div class="source">
-              <ha-form
-                .hass=${this.hass}
-                .data=${raw}
-                .schema=${sourceSchema()}
-                .computeLabel=${this._sourceLabel}
-                .computeHelper=${this._sourceHelper}
-                @value-changed=${(ev: CustomEvent<{ value: SourceFormRow }>) => {
-                  ev.stopPropagation();
-                  const next = [...this._sourceRows()];
-                  next[index] = ev.detail.value;
-                  this._writeSources(next);
-                }}
-              ></ha-form>
-              <button
-                class="remove"
-                type="button"
-                aria-label=${t("source_remove")}
-                title=${t("source_remove")}
-                @click=${() => {
-                  const next = [...this._sourceRows()];
-                  next.splice(index, 1);
-                  this._writeSources(next);
-                }}
-              >
-                <ha-icon icon="mdi:close"></ha-icon>
-              </button>
-            </div>`,
-          )}
-          <button
-            class="add-consumer"
-            type="button"
-            @click=${() => this._writeSources([...this._sourceRows(), { excluded: false }])}
-          >
-            <ha-icon icon="mdi:plus"></ha-icon>${t("source_add")}
-          </button>
+        <div slot="header" class="consumer-head">
+          <ha-icon
+            class="consumer-icon"
+            icon=${nonEmpty(row.icon) ? row.icon : "mdi:solar-power"}
+            style="color:${nonEmpty(row.color) ? row.color : preset}"
+          ></ha-icon>
+          <span class="consumer-title">
+            <span class="consumer-name">${this._sourceName(row)}</span>
+            ${nonEmpty(row.entity) ? html`<small>${row.entity}</small>` : nothing}
+          </span>
+          ${this._removeButton(t("source_remove"), () => this._removeSource(index))}
         </div>
+        ${
+          this._builtConsumers.has(key)
+            ? html`<div class="entry-body">
+                ${form(fields.slice(0, cut))}${
+                  note ? html`<p class="field-note" role="note">${note}</p>` : nothing
+                }${form(fields.slice(cut))}
+              </div>`
+            : nothing
+        }
       </ha-expansion-panel>
     `;
   }
@@ -4128,10 +4301,54 @@ class EnerLensCardEditor extends LitElement {
   }
 
   /** Keys in step with the rows; a list from outside starts a fresh set. */
-  private _keysFor(count: number): number[] {
-    while (this._consumerKeys.length < count) this._consumerKeys.push(this._nextConsumerKey++);
-    if (this._consumerKeys.length > count) this._consumerKeys.length = count;
-    return this._consumerKeys;
+  private _keysFor(count: number, keys = this._consumerKeys): number[] {
+    while (keys.length < count) keys.push(this._nextConsumerKey++);
+    if (keys.length > count) keys.length = count;
+    return keys;
+  }
+
+  /** An entry about to unfold: built before the panel measures it (REQ E-3, EL-I2). */
+  private _buildEntry(key: number, ev: CustomEvent<{ expanded: boolean }>): void {
+    if (ev.target !== ev.currentTarget || !ev.detail.expanded) return;
+    if (this._builtConsumers.has(key)) return;
+    this._builtConsumers = new Set([...this._builtConsumers, key]);
+  }
+
+  /** Nested panels bubble theirs too; only this entry's own counts. */
+  private _entryToggled(key: number, ev: CustomEvent<{ expanded: boolean }>): void {
+    if (ev.target !== ev.currentTarget) return;
+    const next = new Set(this._openConsumers);
+    if (ev.detail.expanded) next.add(key);
+    else next.delete(key);
+    this._openConsumers = next;
+  }
+
+  /** Opened from code, so the panel announces nothing: built here, and kept
+   *  when it is folded like any other (REQ E-3). */
+  private _openEntry(key: number): void {
+    this._openConsumers = new Set([...this._openConsumers, key]);
+    if (!this._builtConsumers.has(key))
+      this._builtConsumers = new Set([...this._builtConsumers, key]);
+  }
+
+  private _removeButton(label: string, remove: () => void): TemplateResult {
+    return html`<button
+      class="remove"
+      type="button"
+      aria-label=${label}
+      title=${label}
+      @click=${(ev: Event) => {
+        ev.stopPropagation();
+        remove();
+      }}
+      @keydown=${(ev: Event) => {
+        // The panel header treats Enter and Space as "toggle" and cancels
+        // them; kept here they press the button instead.
+        ev.stopPropagation();
+      }}
+    >
+      <ha-icon icon="mdi:close"></ha-icon>
+    </button>`;
   }
 
   private _writeConsumers(rows: unknown[], keys: number[]): void {
@@ -4258,20 +4475,8 @@ class EnerLensCardEditor extends LitElement {
         outlined
         class="consumer"
         .expanded=${this._openConsumers.has(key)}
-        @expanded-will-change=${(ev: CustomEvent<{ expanded: boolean }>) => {
-          // Built before the panel measures its content (REQ E-3, EL-I2).
-          if (ev.target !== ev.currentTarget || !ev.detail.expanded) return;
-          if (this._builtConsumers.has(key)) return;
-          this._builtConsumers = new Set([...this._builtConsumers, key]);
-        }}
-        @expanded-changed=${(ev: CustomEvent<{ expanded: boolean }>) => {
-          // Nested panels bubble theirs too; only this entry's own counts.
-          if (ev.target !== ev.currentTarget) return;
-          const next = new Set(this._openConsumers);
-          if (ev.detail.expanded) next.add(key);
-          else next.delete(key);
-          this._openConsumers = next;
-        }}
+        @expanded-will-change=${(ev: CustomEvent<{ expanded: boolean }>) => this._buildEntry(key, ev)}
+        @expanded-changed=${(ev: CustomEvent<{ expanded: boolean }>) => this._entryToggled(key, ev)}
       >
         <div slot="header" class="consumer-head">
           ${
@@ -4296,23 +4501,7 @@ class EnerLensCardEditor extends LitElement {
                 )}</span>`
               : nothing
           }
-          <button
-            class="remove"
-            type="button"
-            aria-label=${t("consumer_remove")}
-            title=${t("consumer_remove")}
-            @click=${(ev: Event) => {
-              ev.stopPropagation();
-              this._removeConsumer(index);
-            }}
-            @keydown=${(ev: Event) => {
-              // The panel header treats Enter and Space as "toggle" and cancels
-              // them; kept here they press the button instead.
-              ev.stopPropagation();
-            }}
-          >
-            <ha-icon icon="mdi:close"></ha-icon>
-          </button>
+          ${this._removeButton(t("consumer_remove"), () => this._removeConsumer(index))}
         </div>
         ${
           this._builtConsumers.has(key)
@@ -4339,18 +4528,8 @@ class EnerLensCardEditor extends LitElement {
         outlined
         class="rest-entry"
         .expanded=${this._openConsumers.has(key)}
-        @expanded-will-change=${(ev: CustomEvent<{ expanded: boolean }>) => {
-          if (ev.target !== ev.currentTarget || !ev.detail.expanded) return;
-          if (this._builtConsumers.has(key)) return;
-          this._builtConsumers = new Set([...this._builtConsumers, key]);
-        }}
-        @expanded-changed=${(ev: CustomEvent<{ expanded: boolean }>) => {
-          if (ev.target !== ev.currentTarget) return;
-          const next = new Set(this._openConsumers);
-          if (ev.detail.expanded) next.add(key);
-          else next.delete(key);
-          this._openConsumers = next;
-        }}
+        @expanded-will-change=${(ev: CustomEvent<{ expanded: boolean }>) => this._buildEntry(key, ev)}
+        @expanded-changed=${(ev: CustomEvent<{ expanded: boolean }>) => this._entryToggled(key, ev)}
       >
         <div slot="header" class="consumer-head">
           ${this._moveControls(index)}
@@ -4809,10 +4988,7 @@ class EnerLensCardEditor extends LitElement {
     const key = this._nextConsumerKey++;
     rows.splice(at, 0, {});
     keys.splice(at, 0, key);
-    this._openConsumers = new Set([...this._openConsumers, key]);
-    // Opened from code, so the panel announces nothing: built here, and kept
-    // when it is folded like any other (REQ E-3).
-    this._builtConsumers = new Set([...this._builtConsumers, key]);
+    this._openEntry(key);
     this._writeConsumers(rows, keys);
   };
 
@@ -4848,27 +5024,13 @@ class EnerLensCardEditor extends LitElement {
   }
 
   static styles: CSSResultGroup = css`
-    /* One PV source: its form, the remove button beside it (PV-9). */
-    .source {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--divider-color);
-    }
-
-    .source ha-form {
-      flex: 1;
-    }
-
     /*
      * One gap between the panels, whoever draws them.
      *
-     * The colours cannot live in the schema - ha-form has no row with a swatch
-     * (C-1) - so the editor is three pieces: a form, the colours panel, a
-     * second form for the icons. ha-form spaces its own rows and stops at the
-     * last one, so the two seams between the pieces had no gap at all while
-     * every other panel had one. 24 px is what ha-form puts between its rows.
+     * The consumers and the colours cannot live in a schema (C-1, E-4), so the
+     * editor is several pieces. ha-form spaces its own rows and stops at the
+     * last one: the seams between the pieces would have no gap at all while
+     * every other panel has one. 24 px is what ha-form puts between its rows.
      */
     :host {
       display: flex;
@@ -4880,8 +5042,9 @@ class EnerLensCardEditor extends LitElement {
       display: block;
     }
 
-    /* A top-level group, drawn as ha-form-expandable draws its own. */
-    .section {
+    /* A group and a sub-group, drawn as ha-form-expandable draws its own. */
+    .section,
+    .fold {
       display: block;
       --expansion-panel-content-padding: 0;
       border-radius: var(--ha-border-radius-md);
@@ -4894,6 +5057,22 @@ class EnerLensCardEditor extends LitElement {
 
     .section-description {
       margin: 0 0 24px;
+    }
+
+    /* Sub-groups close together, the fields around them with ha-form's gap. */
+    .fold + .fold {
+      margin-top: 12px;
+    }
+
+    ha-form + .fold,
+    .field-note + .fold,
+    .fold + ha-form {
+      margin-top: 24px;
+    }
+
+    /* The PV sources below the choice that brings them (PV-9). */
+    .sources {
+      margin-top: 8px;
     }
 
     .part {
@@ -4945,6 +5124,7 @@ class EnerLensCardEditor extends LitElement {
        and pushes the name off the middle (16 px, Markus 09.11.2026). The room
        goes inside the content instead. */
     .consumer,
+    .source-entry,
     .rest-entry {
       --expansion-panel-summary-padding: 0 8px 0 4px;
       --expansion-panel-content-padding: 0;
@@ -5309,9 +5489,23 @@ class EnerLensCardEditor extends LitElement {
       display: none;
     }
 
-    .body ha-textfield {
+    /* 16 px: below that iOS zooms the page in when the field is tapped. */
+    .css-input {
       flex: 1;
       min-width: 0;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border: 1px solid var(--divider-color, #c8c8c8);
+      border-radius: 6px;
+      background: var(--secondary-background-color, rgba(127, 127, 127, 0.1));
+      color: var(--primary-text-color);
+      font-family: var(--code-font-family, ui-monospace, monospace);
+      font-size: 16px;
+    }
+
+    .css-input:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: -1px;
     }
 
     /* The swatch is a button now: it opens the wheel below, in this shadow root,

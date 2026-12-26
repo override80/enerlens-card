@@ -142,10 +142,10 @@ function fieldNames(schema: unknown[]): Set<string> {
 }
 
 /**
- * Data a form carries without a field of its own: the consumer's colour and
- * the source's colour and invert live in YAML or in the colour panel.
+ * Data a form carries without a field of its own: the colours of consumers
+ * and sources, which stand in the colour panel.
  */
-const NO_FIELD_OK = new Set(["color", "invert"]);
+const NO_FIELD_OK = new Set(["color"]);
 
 beforeAll(async () => {
   await import("../src/editor");
@@ -157,7 +157,9 @@ describe("A: every drawn form, handed back unchanged, changes nothing (E-1)", ()
     const all = forms(el);
     // The main form, one per PV source, one per consumer.
     expect(all.length).toBeGreaterThanOrEqual(1 + 3 + 2);
-    expect(el.shadowRoot?.querySelectorAll(".sources-panel .source ha-form")).toHaveLength(3);
+    expect(el.shadowRoot?.querySelectorAll(".source-entry")).toHaveLength(3);
+    // Two forms each: cut after the peak power, which may get a note (PV-1).
+    expect(el.shadowRoot?.querySelectorAll(".source-entry ha-form")).toHaveLength(6);
   });
 
   // Every form of a rich config, one at a time: past 5 s while the other
@@ -198,7 +200,8 @@ describe("B: the forms show what the YAML says", () => {
     // extra values are rows of their own.
     const rows = new Map<Element, Form[]>();
     for (const form of forms(el)) {
-      const row = form.closest(".value-row") ?? form.closest(".source, .consumer, .rest-entry");
+      const row =
+        form.closest(".value-row") ?? form.closest(".source-entry, .consumer, .rest-entry");
       if (row) rows.set(row, [...(rows.get(row) ?? []), form]);
     }
     const entries = [...rows.entries()].filter(([row]) => !row.classList.contains("value-row"));
@@ -218,8 +221,8 @@ describe("B: the forms show what the YAML says", () => {
 
   it("the PV sources: name, kWp, icon and the house switch as configured (PV-3)", async () => {
     const el = await mount(RICH);
-    const data = [...(el.shadowRoot?.querySelectorAll(".sources-panel .source ha-form") ?? [])].map(
-      (f) => (f as Form).data,
+    const data = [...(el.shadowRoot?.querySelectorAll(".source-entry") ?? [])].map(
+      (entry) => (entry.querySelector("ha-form") as Form).data,
     );
     expect(data).toEqual([
       { entity: "sensor.roof", name: "Dach", kwp: 8, icon: "mdi:solar-panel", excluded: false },
@@ -508,20 +511,25 @@ describe("F: a select left out of the YAML shows the card's default (E-1)", () =
     });
   });
 
-  it("the labels of the main entities come right after them, the PV sources next (Z-10)", async () => {
+  it("the labels of the main entities come right after them, the PV sources inside them (Z-10, E-7)", async () => {
     const el = await mount({
       ...BARE,
       entities: { ...BARE.entities, solar: [{ entity: "sensor.a" }, { entity: "sensor.b" }] },
     } as unknown as RawConfig);
-    const headings = [
-      ...(el.shadowRoot?.querySelectorAll("ha-expansion-panel > [slot=header]") ?? []),
-    ].map((h) => h.textContent?.trim());
+    const headings = [...(el.shadowRoot?.children ?? [])]
+      .filter((c) => c.localName === "ha-expansion-panel")
+      .map((c) => c.querySelector("[slot=header]")?.textContent?.trim());
     // Folded like every other panel: open it pushed all below out of sight (Markus 27.10.2026).
-    expect(el.shadowRoot?.querySelector(".sources-panel")?.hasAttribute("expanded")).toBe(false);
-    expect(headings.slice(0, 4)).toEqual([
+    const entries = [...(el.shadowRoot?.querySelectorAll(".source-entry") ?? [])];
+    expect(entries.map((e) => (e as HTMLElement & { expanded?: boolean }).expanded)).toEqual([
+      false,
+      false,
+    ]);
+    for (const entry of entries)
+      expect(entry.closest(".section")?.getAttribute("data-section")).toBe("entities");
+    expect(headings.slice(0, 3)).toEqual([
       "Basis-Entitäten",
-      "Basis-Entitäten: Beschriftung & Zusatzwerte",
-      "PV-Quellen",
+      "Basis-Entitäten: Beschriftung, Icons & Zusatzwerte",
       "Verbraucher",
     ]);
   });

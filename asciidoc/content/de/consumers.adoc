@@ -24,15 +24,16 @@ mit seiner Bezeichnung, etwa „Warmwasser 52 °C“ – auch hier in der Demo. 
 Tipp auf die Zeile öffnet in Home Assistant das Fenster mit dem Verlauf der
 Leistung und jedes Zusatzwerts.
 
-Im Editor steht das alles beim Verbraucher unter *Darstellung*; die Farben von
+Im Editor steht das alles beim Verbraucher unter *Anzeige in der
+Liste*; die Farben von
 Ring und Balken unter *Farben*. Die Wärmepumpe aus der Demo sieht dort so
 aus – oben angepinnt, mit Farbband, Warmwasser als Balken oben:
 
 [.only-light]
-image::editor-consumer-display-de-light.png["Darstellung eines Verbrauchers im Editor",490]
+image::editor-consumer-display-de-light.png["Die Anzeige eines Verbrauchers in der Liste, im Editor",490]
 
 [.only-dark]
-image::editor-consumer-display-de-dark.png["Darstellung eines Verbrauchers im Editor",490]
+image::editor-consumer-display-de-dark.png["Die Anzeige eines Verbrauchers in der Liste, im Editor",490]
 
 [[zusatz]]
 == Zusatzanzeigen (Ring, Balken & Füllung)
@@ -134,15 +135,16 @@ Editor bleibt dafür einfach die Entität leer.
 Im Editor stehen sie beim Verbraucher unter _Zusatzwerte_: _Zusatzwert
 hinzufügen_, dann Entität, Vorsatz und Stellen; ziehen ändert die Reihenfolge.
 
-*Rahmen:* Mit `list.consumer_frame: true` (im Editor unter _Darstellung_ _Rahmen um Verbraucher-Einträge_) steht jede Zeile – auch der Rest – in einem abgerundeten Rahmen
+*Rahmen:* Mit `list.consumer_frame: true` (im Editor unter
+_Darstellung → Listen → Verbraucherliste_: _Rahmen um Verbraucher-Einträge_) steht jede Zeile – auch der Rest – in einem abgerundeten Rahmen
 ihrer Farbe, wie eine Pille. Das passt besonders zu wenigen Verbrauchern mit
 mehreren Werten. Die Fächerlinie endet am Rahmen; ein Farbband (_Hervorheben_)
 tönt die Fläche darin. Die PV-Zeilen haben einen eigenen Schalter:
-`list.solar_frame: true` (_Rahmen um PV-Zeilen_, direkt unter dem Schalter für die Verbraucher)
+`list.solar_frame: true` (_Rahmen um PV-Zeilen_ in der Untergruppe _PV-Liste_)
 rahmt jede PV-Zeile in der Farbe ihrer Quelle. Jede Liste wird für sich gerahmt.
 
 Einzelne Einträge bekommen ihren Rahmen mit `frame: true` am Verbraucher oder am
-Rest (im Editor unter _Darstellung_ des Eintrags: _Rahmen um diesen Eintrag_) –
+Rest (im Editor unter _Anzeige in der Liste_ des Eintrags: _Rahmen um diesen Eintrag_) –
 etwa ein angepinnter, hervorgehobener Verbraucher. Ist `list.consumer_frame` an, haben ohnehin
 alle einen Rahmen, und der Schalter am Eintrag ist ausgegraut. Die übrigen Zeilen –
 auch PV-Zeilen ohne Rahmen – rücken so ein, dass Marken, Namen und Werte untereinander stehen; ein Farbband an
@@ -152,14 +154,15 @@ Die Zeilen können auch auf einem Bogen stehen (`list.arc`). Die Linien kommen
 radial aus dem Kreis; mit `flow.radial: false` aus einem Punkt, solange Platz
 ist, und auseinander, je enger es wird – siehe _Anordnungen_.
 
-*Verlaufslinie:* Mit `list.history.consumers: true` (im Editor unter _Darstellung_
-_Verlaufslinie bei Verbrauchern_) zeigt jede Verbraucher-Zeile – auch der Rest –
+*Verlaufslinie:* Mit `list.history.consumers: true` (im Editor unter
+_Darstellung → Listen → Verbraucherliste_: _Verlaufslinie bei Verbrauchern_) zeigt jede Verbraucher-Zeile – auch der Rest –
 eine kleine Linie mit dem ungefähren Leistungsverlauf der letzten 12 Stunden,
 jede auf ihrer eigenen Skala: Man sieht, *wann* etwas lief; wie viel, steht in der
 Zahl. Die Daten kommen aus der 5-Minuten-Statistik von Home Assistant, der Tooltip
 nennt den höchsten 5-Minuten-Mittelwert. `list.history.solar` tut dasselbe für die
 PV-Zeilen. Die Linie steht automatisch neben der Leistung, wenn Platz ist, sonst
-unter der Zeile (`place`), der Zeitraum ist 1 bis 24 Stunden (`hours`).
+unter der Zeile (`place`), der Zeitraum ist 1 bis 24 Stunden (`hours`);
+beides steht im Editor unter _Darstellung → Listen_ und gilt für beide Listen.
 Im Energie-Modus gibt es keine Linie, ihr Platz bleibt. Eine Linie bekommen nur
 Sensoren, die eine Leistung messen. In der Vorschau des Editors und im
 Bearbeitungsmodus des Dashboards wird sie einmal geladen und dann nicht mehr

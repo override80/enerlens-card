@@ -22,15 +22,15 @@ single parts away or add values as text and frames; below it is the YAML.
 as "Hot water 52 °C" - in this demo too. A tap on the row opens Home
 Assistant's window with the history of the power and of every extra value.
 
-In the editor all of this is under the consumer's *Display*; the colours of
-ring and bars under *Colours*. The heat pump of the demo looks like this
+In the editor all of this is under the consumer's *Shown in the list*; the
+colours of ring and bars under *Colours*. The heat pump of the demo looks like this
 there - pinned to the top, with a colour band, hot water as the top bar:
 
 [.only-light]
-image::editor-consumer-display-en-light.png["A consumer's display settings in the editor",490]
+image::editor-consumer-display-en-light.png["How a consumer is shown in the list, in the editor",490]
 
 [.only-dark]
-image::editor-consumer-display-en-dark.png["A consumer's display settings in the editor",490]
+image::editor-consumer-display-en-dark.png["How a consumer is shown in the list, in the editor",490]
 
 [[indicators]]
 == Indicators (ring, bars & fill)
@@ -129,15 +129,16 @@ editor, simply leave the entity empty.
 In the editor they are with the consumer under _Extra values_: _Add extra
 value_, then entity, prefix and decimals; drag to change the order.
 
-*Frame:* with `list.consumer_frame: true` (in the editor under _Display_, _Frame around consumer entries_) each row - the rest too - stands in a rounded frame of its colour,
+*Frame:* with `list.consumer_frame: true` (in the editor under
+_Display → Lists → Consumer list_: _Frame around consumer entries_) each row - the rest too - stands in a rounded frame of its colour,
 like a pill. It suits a few consumers with several values best. The fan line
 ends at the frame; a band (_Highlight_) tints the area inside. The PV rows have
-a switch of their own: `list.solar_frame: true` (_Frame around PV rows_, right
-below the consumers' switch) frames each PV row in its source's colour. Each list is
+a switch of their own: `list.solar_frame: true` (_Frame around PV rows_ in the
+sub-group _PV list_) frames each PV row in its source's colour. Each list is
 framed on its own.
 
 Single entries get their frame with `frame: true` on the consumer or the rest
-(in the editor under the entry's _Display_: _Frame around this entry_) - say a
+(in the editor under the entry's _Shown in the list_: _Frame around this entry_) - say a
 pinned, highlighted consumer. With `list.consumer_frame` on, every entry has one anyway
 and the entry's switch is greyed out. The other rows - PV rows without frame
 too - are indented so marks,
@@ -148,14 +149,15 @@ The rows can also stand on an arc (`list.arc`). The lines leave the circle
 radially; with `flow.radial: false` from one point while there is room, and
 apart the tighter it gets - see _Arrangements_.
 
-*History line:* with `list.history.consumers: true` (editor: _Display_, _History
-line for consumers_) each consumer row - the rest too - shows a small line of
+*History line:* with `list.history.consumers: true` (editor: _Display → Lists →
+Consumer list_, _History line for consumers_) each consumer row - the rest too - shows a small line of
 its rough power over the last 12 hours, each on its own scale: it shows *when*
 something ran; how much is in the figure. The data comes from Home Assistant's
 five-minute statistics; the tooltip names the highest five-minute mean.
 `list.history.solar` does the same for the PV rows. The line stands next to the
 power where there is room, otherwise below the row (`place`); the span is 1 to
-24 hours (`hours`). In the energy mode there is no line; its room stays. Only sensors that measure
+24 hours (`hours`); in the editor both are under _Display → Lists_ and hold for
+both lists. In the energy mode there is no line; its room stays. Only sensors that measure
 power get a line. In the editor's preview and while the dashboard is being
 edited it is loaded once and not updated after that.
 

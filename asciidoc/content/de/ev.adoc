@@ -35,8 +35,8 @@ consumers:
       idle_value: ring                       # ohne Leistung den Ladestand zeigen
 ----
 
-Im Editor klappt der Verbraucher auf; unter *Darstellung* stehen *Position in
-der Liste*, *In der Liste zeigen* mit der Bedingung und unter *Zusatzanzeigen*
+Im Editor klappt der Verbraucher auf; unter *Anzeige in der Liste* stehen
+*Position in der Liste*, *In der Liste zeigen* mit der Bedingung und unter *Zusatzanzeigen*
 der *Ring* mit der Entität des Ladestands:
 
 [.only-light]

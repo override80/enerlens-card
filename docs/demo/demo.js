@@ -14,7 +14,7 @@
 
 import { ENERGY_COLOURS, NAMES, THEME, consumers as listOf } from "./shared.js?v=a8f5fbc6";
 
-const ICONS = await fetch(new URL("./icons.json?v=44bc9a3d", import.meta.url)).then((r) => r.json());
+const ICONS = await fetch(new URL("./icons.json?v=175f0610", import.meta.url)).then((r) => r.json());
 
 customElements.define(
   "ha-card",
@@ -54,7 +54,7 @@ customElements.define(
   },
 );
 
-await import("./enerlens-card.js?v=616ce4fd");
+await import("./enerlens-card.js?v=bd82128f");
 
 /* What a tap on a node would open in Home Assistant, said instead. */
 const TAP = {
