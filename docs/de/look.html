@@ -12,7 +12,7 @@
 <link rel="icon" href="../assets/brand/favicon-lupe.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/brand/favicon-lupe-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/style.css?v=164579cf">
+<link rel="stylesheet" href="../assets/style.css?v=234989b1">
 <link rel="stylesheet" href="../pagefind/pagefind-ui.css">
 </head>
 <body>
@@ -56,9 +56,10 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>Alle Farben der Karte stehen im Editor unter <strong>Farben</strong>: die sieben Knoten, die
-Zusatzwerte (eine Zeile je eingerichtetem Wert), eine Zeile je Verbraucher und
-die Stufen des Ladezustands-Verlaufs. Jede Zeile zeigt links die Farbe, die die
+<p>Alle Farben der Karte stehen im Editor unter <strong>Farben</strong>: die sieben Knoten, jede
+PV-Quelle (bei mehreren Quellen), die Zusatzwerte (eine Zeile je eingerichtetem
+Wert), die Punkte, die Pfeile, jeder Verbraucher samt Ring und Balken und die
+Stufen des Ladezustands-Verlaufs. Jede Zeile zeigt links die Farbe, die die
 Karte gerade malt, und rechts den konfigurierten Wert — <code>Standard</code>, solange
 keiner gesetzt ist.</p>
 </div>
@@ -82,12 +83,17 @@ bekommen wirklich dasselbe Blau statt zwei ähnlicher.</p>
 <div class="paragraph">
 <p><code>CSS ▾</code> klappt ein Textfeld aus. Das ist der Weg für alles, was kein Hex-Wert
 ist: <code>var(--primary-color)</code> bleibt so an das Theme gebunden, statt auf einen
-festen Wert eingefroren zu werden. Genau dafür ist das Feld geblieben — ein
-Farbwähler allein kann nur <code>#rrggbb</code>.</p>
+festen Wert eingefroren zu werden. Ein leeres Feld heißt Standard; der Knopf
+daneben stellt ihn wieder her.</p>
 </div>
 <div class="paragraph">
-<p>Die Farbe eines Verbrauchers steht damit nicht mehr in seiner Karteikarte,
-sondern hier. Zwei Orte für dieselbe Einstellung wären einer zu viel.</p>
+<p><strong>Punkte</strong> haben von sich aus die Farbe ihrer Linie. Ohne den Haken <strong>Punkte in der
+Farbe ihrer Linie</strong> bekommen alle Punkte der Karte dieselbe Farbe.</p>
+</div>
+<div class="paragraph">
+<p><strong>PV-Quellen</strong> ohne eigene Farbe bekommen Orange-Töne, <strong>Verbraucher</strong> reihum die
+Farben einer Palette. Ring und Balken eines Verbrauchers nehmen dessen Farbe,
+bis sie eine eigene haben.</p>
 </div>
 <div class="paragraph">
 <p>Beim Ladezustands-Verlauf sind die Enden festgenagelt: Bei 0 % und 100 % lässt
@@ -151,6 +157,6 @@ Karte ihren Hintergrund selbst, und dorthin reicht card-mod nicht.</p>
 </div>
 <footer class="foot">EnerLens Card · © 2026 Markus Wawersich · <a href="https://github.com/wawersich/enerlens-card">GitHub</a> · MIT-Lizenz</footer>
 <script src="../pagefind/pagefind-ui.js"></script>
-<script type="module" src="../assets/site.js?v=d2d3fa74"></script>
+<script type="module" src="../assets/site.js?v=e6063361"></script>
 </body>
 </html>

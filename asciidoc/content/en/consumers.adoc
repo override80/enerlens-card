@@ -129,37 +129,47 @@ editor, simply leave the entity empty.
 In the editor they are with the consumer under _Extra values_: _Add extra
 value_, then entity, prefix and decimals; drag to change the order.
 
-*Frame:* with `list.consumer_frame: true` (in the editor under
-_Display → Lists → Consumer list_: _Frame around consumer entries_) each row - the rest too - stands in a rounded frame of its colour,
-like a pill. It suits a few consumers with several values best. The fan line
-ends at the frame; a band (_Highlight_) tints the area inside. The PV rows have
-a switch of their own: `list.solar_frame: true` (_Frame around PV rows_ in the
-sub-group _PV list_) frames each PV row in its source's colour. Each list is
-framed on its own.
+[[frame]]
+== Frames
+
+With `list.consumer_frame: true` each row - the rest too - stands in a rounded
+frame of its colour, like a pill. It suits a few consumers with several values
+best. The fan line ends at the frame; a band (_Highlight_) tints the area
+inside. In the editor: _Display → Lists → Consumer list_, _Frame around consumer
+entries_.
+
+The PV rows have a switch of their own: `list.solar_frame: true` (_Frame around
+PV rows_ in the sub-group _PV list_) frames each PV row in its source's colour.
 
 Single entries get their frame with `frame: true` on the consumer or the rest
-(in the editor under the entry's _Shown in the list_: _Frame around this entry_) - say a
-pinned, highlighted consumer. With `list.consumer_frame` on, every entry has one anyway
-and the entry's switch is greyed out. The other rows - PV rows without frame
-too - are indented so marks,
-names and values stand one below the other; a band on a row without frame takes
-the same shape, without the line.
+(in the editor under the entry's _Shown in the list_: _Frame around this
+entry_) - say a pinned, highlighted consumer:
 
-The rows can also stand on an arc (`list.arc`). The lines leave the circle
-radially; with `flow.radial: false` from one point while there is room, and
-apart the tighter it gets - see _Arrangements_.
+[source,yaml]
+----
+consumers:
+  - entity: sensor.wallbox_power
+    position: top
+    highlight:
+      band: true
+    frame: true
+----
 
-*History line:* with `list.history.consumers: true` (editor: _Display → Lists →
-Consumer list_, _History line for consumers_) each consumer row - the rest too - shows a small line of
-its rough power over the last 12 hours, each on its own scale: it shows *when*
-something ran; how much is in the figure. The data comes from Home Assistant's
-five-minute statistics; the tooltip names the highest five-minute mean.
-`list.history.solar` does the same for the PV rows. The line stands next to the
-power where there is room, otherwise below the row (`place`); the span is 1 to
-24 hours (`hours`); in the editor both are under _Display → Lists_ and hold for
-both lists. In the energy mode there is no line; its room stays. Only sensors that measure
-power get a line. In the editor's preview and while the dashboard is being
-edited it is loaded once and not updated after that.
+With `list.consumer_frame` on, every entry has one anyway and the entry's switch
+is greyed out. The other rows - PV rows without frame too - are indented so
+marks, names and values stand one below the other; a band on a row without frame
+takes the same shape, without the line.
+
+The rows can also stand on an arc, and the lines to them can be changed - see
+link:layout.html[Arrangements].
+
+[[history]]
+== History line
+
+With `list.history.consumers: true` each consumer row - the rest too - shows a
+small line of its rough power over the last 12 hours, each on its own scale: it
+shows *when* something ran; how much is in the figure. `list.history.solar` does
+the same for the PV rows.
 
 [source,yaml]
 ----
@@ -171,15 +181,15 @@ list:
     hours: 12        # 1 to 24
 ----
 
-[source,yaml]
-----
-consumers:
-  - entity: sensor.wallbox_power
-    position: top
-    highlight:
-      band: true
-    frame: true
-----
+The line stands next to the power where there is room, otherwise below the row
+(`place`); the span is 1 to 24 hours (`hours`). Both hold for both lists. In the
+editor the switches are in the sub-groups _Consumer list_ and _PV list_ under
+_Display → Lists_; place and span appear above them once a line is on.
+
+The data comes from Home Assistant's five-minute statistics; the tooltip names
+the highest five-minute mean. Only sensors that measure power get a line. In the
+energy mode there is no line; its room stays. In the editor's preview and while
+the dashboard is being edited it is loaded once and not updated after that.
 
 [[hold]]
 == Pin, keep, highlight

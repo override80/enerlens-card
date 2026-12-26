@@ -38,6 +38,15 @@ describe("localize (REQ N-7, E-1)", () => {
     expect(localize("node.battery_charging", makeHass("de-CH"))).toBe("Batterie · lädt");
   });
 
+  // Found 26.12.2026 on a documentation picture: a quotation mark escaped twice
+  // stood as "\\u201c" in the editor's help.
+  it("holds the characters themselves, never their escapes", () => {
+    const texts = (tree: Tree): string[] =>
+      Object.values(tree).flatMap((v) => (typeof v === "string" ? [v] : texts(v)));
+    for (const language of [de, en])
+      expect(texts(language as unknown as Tree).filter((t) => /\\[un]/.test(t))).toEqual([]);
+  });
+
   it("falls back to English for an unknown language and without hass", () => {
     expect(localize("list.rest", makeHass("nl"))).toBe("Other");
     expect(localize("list.rest")).toBe("Other");

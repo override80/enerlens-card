@@ -12,7 +12,7 @@
 <link rel="icon" href="../assets/brand/favicon-lupe.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/brand/favicon-lupe-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/style.css?v=164579cf">
+<link rel="stylesheet" href="../assets/style.css?v=234989b1">
 <link rel="stylesheet" href="../pagefind/pagefind-ui.css">
 </head>
 <body>
@@ -115,7 +115,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>min_consumer_w</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>10</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Consumers below this are folded into the remainder (unless the filter is off, see quick buttons); a consumer&#8217;s own <code>min_w</code> overrides it</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Consumers and PV sources below this are left out of their list, consumers then count towards the remainder (unless the filter is off, see quick buttons); a consumer&#8217;s own <code>min_w</code> overrides it</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>max_consumers</code></p></td>
@@ -125,7 +125,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>update_interval_s</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>5</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">How often the list reorders</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">After how many seconds the lists sort anew</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>power.unit</code></p></td>
@@ -180,7 +180,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>list.arc</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Arched list: all rows of a list - PV rows and consumers - stand on one arc, beside and below the drawing. The rows in the middle stay out, the others move in towards the drawing, by at most half the free room; names and values then no longer stand in line. With "Square · solar left" each side has an arc of its own</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Arched lists: all rows of a list - PV rows and consumers - stand on one arc, beside and below the drawing. The rows in the middle stay out, the others move in towards the drawing, by at most half the free room; names and values then no longer stand in line. With "Square · solar left" each side has an arc of its own</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>list.history.consumers</code></p></td>
@@ -245,7 +245,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>view.remember</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Remember the last value of each quick button and the range in the detail window in this browser</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Remember the last value of each quick button and the range in the detail window in this browser, YAML only</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>memory_id</code></p></td>
@@ -266,6 +266,11 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>list.scope</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">both</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Quick button list scope: <code>filtered</code>, <code>full</code>; one = fixed</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>view.default_mode</code>, <code>view.default_energy</code>, <code>view.default_pv_scale</code>, <code>list.default_scope</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>current</code>, <code>power</code>, <code>share</code>, <code>filtered</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">What the quick button starts with the very first time, YAML only; after that, what the card remembered. If the quick button does not offer the value, it starts with its first</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>view.quick_style</code></p></td>
@@ -395,7 +400,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>colors.consumer_palette</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">10 colours</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Cycled through consumers without a colour of their own</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cycled through consumers without a colour of their own, YAML only</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>colors.arrows</code></p></td>
@@ -452,6 +457,6 @@ energy flows.</p>
 </div>
 <footer class="foot">EnerLens Card · © 2026 Markus Wawersich · <a href="https://github.com/wawersich/enerlens-card">GitHub</a> · MIT licence</footer>
 <script src="../pagefind/pagefind-ui.js"></script>
-<script type="module" src="../assets/site.js?v=d2d3fa74"></script>
+<script type="module" src="../assets/site.js?v=e6063361"></script>
 </body>
 </html>

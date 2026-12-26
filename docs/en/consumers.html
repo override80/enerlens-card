@@ -12,7 +12,7 @@
 <link rel="icon" href="../assets/brand/favicon-lupe.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/brand/favicon-lupe-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/style.css?v=164579cf">
+<link rel="stylesheet" href="../assets/style.css?v=234989b1">
 <link rel="stylesheet" href="../pagefind/pagefind-ui.css">
 </head>
 <body>
@@ -220,41 +220,57 @@ editor, simply leave the entity empty.</li>
 <p>In the editor they are with the consumer under <em>Extra values</em>: <em>Add extra
 value</em>, then entity, prefix and decimals; drag to change the order.</p>
 </div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="frame"><a class="anchor" href="#frame"></a>Frames</h2>
+<div class="sectionbody">
 <div class="paragraph">
-<p><strong>Frame:</strong> with <code>list.consumer_frame: true</code> (in the editor under
-<em>Display → Lists → Consumer list</em>: <em>Frame around consumer entries</em>) each row - the rest too - stands in a rounded frame of its colour,
-like a pill. It suits a few consumers with several values best. The fan line
-ends at the frame; a band (<em>Highlight</em>) tints the area inside. The PV rows have
-a switch of their own: <code>list.solar_frame: true</code> (<em>Frame around PV rows</em> in the
-sub-group <em>PV list</em>) frames each PV row in its source&#8217;s colour. Each list is
-framed on its own.</p>
+<p>With <code>list.consumer_frame: true</code> each row - the rest too - stands in a rounded
+frame of its colour, like a pill. It suits a few consumers with several values
+best. The fan line ends at the frame; a band (<em>Highlight</em>) tints the area
+inside. In the editor: <em>Display → Lists → Consumer list</em>, <em>Frame around consumer
+entries</em>.</p>
+</div>
+<div class="paragraph">
+<p>The PV rows have a switch of their own: <code>list.solar_frame: true</code> (<em>Frame around
+PV rows</em> in the sub-group <em>PV list</em>) frames each PV row in its source&#8217;s colour.</p>
 </div>
 <div class="paragraph">
 <p>Single entries get their frame with <code>frame: true</code> on the consumer or the rest
-(in the editor under the entry&#8217;s <em>Shown in the list</em>: <em>Frame around this entry</em>) - say a
-pinned, highlighted consumer. With <code>list.consumer_frame</code> on, every entry has one anyway
-and the entry&#8217;s switch is greyed out. The other rows - PV rows without frame
-too - are indented so marks,
-names and values stand one below the other; a band on a row without frame takes
-the same shape, without the line.</p>
+(in the editor under the entry&#8217;s <em>Shown in the list</em>: <em>Frame around this
+entry</em>) - say a pinned, highlighted consumer:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-yaml" data-lang="yaml">consumers:
+  - entity: sensor.wallbox_power
+    position: top
+    highlight:
+      band: true
+    frame: true</code></pre>
+</div>
 </div>
 <div class="paragraph">
-<p>The rows can also stand on an arc (<code>list.arc</code>). The lines leave the circle
-radially; with <code>flow.radial: false</code> from one point while there is room, and
-apart the tighter it gets - see <em>Arrangements</em>.</p>
+<p>With <code>list.consumer_frame</code> on, every entry has one anyway and the entry&#8217;s switch
+is greyed out. The other rows - PV rows without frame too - are indented so
+marks, names and values stand one below the other; a band on a row without frame
+takes the same shape, without the line.</p>
 </div>
 <div class="paragraph">
-<p><strong>History line:</strong> with <code>list.history.consumers: true</code> (editor: <em>Display → Lists →
-Consumer list</em>, <em>History line for consumers</em>) each consumer row - the rest too - shows a small line of
-its rough power over the last 12 hours, each on its own scale: it shows <strong>when</strong>
-something ran; how much is in the figure. The data comes from Home Assistant&#8217;s
-five-minute statistics; the tooltip names the highest five-minute mean.
-<code>list.history.solar</code> does the same for the PV rows. The line stands next to the
-power where there is room, otherwise below the row (<code>place</code>); the span is 1 to
-24 hours (<code>hours</code>); in the editor both are under <em>Display → Lists</em> and hold for
-both lists. In the energy mode there is no line; its room stays. Only sensors that measure
-power get a line. In the editor&#8217;s preview and while the dashboard is being
-edited it is loaded once and not updated after that.</p>
+<p>The rows can also stand on an arc, and the lines to them can be changed - see
+<a href="layout.html">Arrangements</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="history"><a class="anchor" href="#history"></a>History line</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>With <code>list.history.consumers: true</code> each consumer row - the rest too - shows a
+small line of its rough power over the last 12 hours, each on its own scale: it
+shows <strong>when</strong> something ran; how much is in the figure. <code>list.history.solar</code> does
+the same for the PV rows.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -266,15 +282,17 @@ edited it is loaded once and not updated after that.</p>
     hours: 12        # 1 to 24</code></pre>
 </div>
 </div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlight"><code class="language-yaml" data-lang="yaml">consumers:
-  - entity: sensor.wallbox_power
-    position: top
-    highlight:
-      band: true
-    frame: true</code></pre>
+<div class="paragraph">
+<p>The line stands next to the power where there is room, otherwise below the row
+(<code>place</code>); the span is 1 to 24 hours (<code>hours</code>). Both hold for both lists. In the
+editor the switches are in the sub-groups <em>Consumer list</em> and <em>PV list</em> under
+<em>Display → Lists</em>; place and span appear above them once a line is on.</p>
 </div>
+<div class="paragraph">
+<p>The data comes from Home Assistant&#8217;s five-minute statistics; the tooltip names
+the highest five-minute mean. Only sensors that measure power get a line. In the
+energy mode there is no line; its room stays. In the editor&#8217;s preview and while
+the dashboard is being edited it is loaded once and not updated after that.</p>
 </div>
 </div>
 </div>
@@ -400,6 +418,6 @@ values along.</p>
 </div>
 <footer class="foot">EnerLens Card · © 2026 Markus Wawersich · <a href="https://github.com/wawersich/enerlens-card">GitHub</a> · MIT licence</footer>
 <script src="../pagefind/pagefind-ui.js"></script>
-<script type="module" src="../assets/site.js?v=d2d3fa74"></script>
+<script type="module" src="../assets/site.js?v=e6063361"></script>
 </body>
 </html>

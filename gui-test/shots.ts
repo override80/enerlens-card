@@ -253,7 +253,13 @@ const SHOTS: Shot[] = [
       ],
     }),
     part: ".consumers-panel",
-    fold: folded("bar_top", "bar_bottom", "fill"),
+    // Up to the last field that matters here, the empty extra values folded:
+    // in full the picture ran past the dialog.
+    to: "idle_value",
+    fold: {
+      de: [...folded("bar_top", "bar_bottom", "fill").de, "Zusatzwerte"],
+      en: [...folded("bar_top", "bar_bottom", "fill").en, "Extra values"],
+    },
   },
   // Page "Zusatzwerte an den Verbrauchern" (consumers.adoc): the heat pump
   // with two bars, pinned and highlighted - the group "Display" alone.
@@ -495,13 +501,23 @@ test("doc shots", async ({ browser }) => {
   for (const lang of ["de", "en"] as const) {
     await sensors(lang);
     for (const dark of [false, true]) {
-      const page = await browser.newPage({ viewport: { width: 1200, height: 2600 } });
-      await signIn(page);
-      await loadFormElements(page, SHOTS[0].config(lang));
-      await look(page, lang, dark);
       const theme = dark ? "dark" : "light";
       // DOC_SHOTS matches "<name>-<lang>-<theme>", so a run can redo single files.
-      for (const shot of SHOTS.filter((s) => !ONLY || ONLY.test(`${s.name}-${lang}-${theme}`))) {
+      const todo = SHOTS.filter((s) => !ONLY || ONLY.test(`${s.name}-${lang}-${theme}`));
+      if (todo.length === 0) continue;
+      const page = await browser.newPage({ viewport: { width: 1200, height: 2600 } });
+      // The dialog now and then never shows the editor - at the start too.
+      for (let attempt = 1; ; attempt++) {
+        try {
+          await signIn(page);
+          await loadFormElements(page, SHOTS[0].config(lang));
+          break;
+        } catch (error) {
+          if (attempt === 3) throw error;
+        }
+      }
+      await look(page, lang, dark);
+      for (const shot of todo) {
         // The dialog now and then never shows the editor; a fresh page does.
         for (let attempt = 1; ; attempt++) {
           try {

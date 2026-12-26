@@ -14,9 +14,9 @@
 |`entities.battery_soc` |— |State of charge in %
 |`entities.grid_status` |— |`++{++entity, outage, ok}` — see _Grid outage_
 |`consumers` |— |List of `++{++entity, name, color, icon, min_w, position, show, condition, highlight, frame, indicators}`; an entry `type: rest` sets the rest row - all but the first five see _Extra values at the consumers_ (`indicators.values`: values as text, see there)
-|`min_consumer_w` |`10` |Consumers below this are folded into the remainder (unless the filter is off, see quick buttons); a consumer's own `min_w` overrides it
+|`min_consumer_w` |`10` |Consumers and PV sources below this are left out of their list, consumers then count towards the remainder (unless the filter is off, see quick buttons); a consumer's own `min_w` overrides it
 |`max_consumers` |all |Maximum number of consumer rows; held ones (`show`) count and come first, the strongest get the remaining places
-|`update_interval_s` |`5` |How often the list reorders
+|`update_interval_s` |`5` |After how many seconds the lists sort anew
 |`power.unit` |`kW` |`kW`, `W` or `auto`. `auto` picks the unit per value: whole watts below 1000 W, kilowatts above
 |`power.decimals` |`2` |Decimals for a fixed `kW`: 1, 2 or 3. Watts are always whole
 |`power.digits` |`3` |Significant digits for `auto`: 2, 3 or 4 - `1.23 kW`, `12.3 kW`, `123 kW`. A decimal place says something different at every size; this keeps what the figure tells constant
@@ -27,7 +27,7 @@
 |`list.always_below` |`false` |Keep the lists under the drawing even when there is room beside them
 |`list.consumer_frame` |`false` |Each row of the consumer list and the rest in a rounded frame of its colour (pill); single entries with `frame: true` on the entry. See _Extra values at the consumers_
 |`list.solar_frame` |`false` |Each PV row in a rounded frame in its source's colour (with `list.solar`)
-|`list.arc` |`false` |Arched list: all rows of a list - PV rows and consumers - stand on one arc, beside and below the drawing. The rows in the middle stay out, the others move in towards the drawing, by at most half the free room; names and values then no longer stand in line. With "Square · solar left" each side has an arc of its own
+|`list.arc` |`false` |Arched lists: all rows of a list - PV rows and consumers - stand on one arc, beside and below the drawing. The rows in the middle stay out, the others move in towards the drawing, by at most half the free room; names and values then no longer stand in line. With "Square · solar left" each side has an arc of its own
 |`list.history.consumers` |`false` |History line in each consumer row and the rest: roughly the power of the last hours, from Home Assistant's five-minute statistics. None in the energy mode, its room stays
 |`list.history.solar` |`false` |The same for the PV rows
 |`list.history.place` |`auto` |Where the line stands: `auto` (next to the power where there is room, otherwise below the row), `inline` (next to the power), `below` (below the row)
@@ -40,11 +40,12 @@
 |`view.modes` |all three |Quick button smoothing: `current`, `avg_short`, `avg_long`; one = fixed
 |`view.avg_short_minutes` |`2` |Short averaging window
 |`view.avg_long_minutes` |`15` |Long averaging window
-|`view.remember` |`true` |Remember the last value of each quick button and the range in the detail window in this browser
+|`view.remember` |`true` |Remember the last value of each quick button and the range in the detail window in this browser, YAML only
 |`memory_id` |set by the editor |What the card remembers is kept under this id, per view; any name will do. Without it, cards share it
 |`view.energy_periods` |`power`, `today`, `24h`, `week` if the statistics are there |Quick button power/energy: `power`, `today`, `yesterday`, `24h`, `week`, `last_week`, `7d`, `month`, `last_month`, `30d`, `year`, `365d`; one = fixed, `++[++power++]++` = no energy. Grid and battery show both directions with two sensors each, otherwise the grid its balance and the battery nothing
 |`view.pv_scales` |both, as far as possible |Quick button PV scale: `share` (100%, shares on the ring), `peak` (% kWp, needs `kwp` on every source); one = fixed
 |`list.scope` |both |Quick button list scope: `filtered`, `full`; one = fixed
+|`view.default_mode`, `view.default_energy`, `view.default_pv_scale`, `list.default_scope` |`current`, `power`, `share`, `filtered` |What the quick button starts with the very first time, YAML only; after that, what the card remembered. If the quick button does not offer the value, it starts with its first
 |`view.quick_style` |`segment` |Style of all quick buttons: `segment` (segment buttons), `segment_compact` (segment buttons, compact - flatter), `single` (single buttons)
 |`view.energy_highlight` |`true` |In the energy mode, fill the power/energy quick button in the theme's accent colour
 |`view.expanded` |— |Expanded quick buttons, every value its own button: `modes`, `energy_periods`, `pv_scales`, `scope`
@@ -70,7 +71,7 @@
 |`flow.fast_s` |`1.8` |Seconds per pass at the top threshold
 |`colors.++*++` |HA energy colours |Any CSS value, including `var(--…)`
 |`colors.soc_stops` |red → yellow → green |Gradient for the charge level
-|`colors.consumer_palette` |10 colours |Cycled through consumers without a colour of their own
+|`colors.consumer_palette` |10 colours |Cycled through consumers without a colour of their own, YAML only
 |`colors.arrows` |`red_green` |Arrows at grid and battery: `red_green` (import and discharge red, export and charge green) or `direction` (their direction's colour)
 |`icons.++*++` |mdi defaults |Per-node icon; `icons.rest` gives the remainder row one too, in place of the colour dot (older spelling, see _The rest row_). A card added through the dashboard starts with `mdi:cloud-question` there; delete it for the colour dot
 |`nodes.++<++node++>++.show_name` |`true` |Show the node's name (`solar`, `grid`, `house`, `battery`)

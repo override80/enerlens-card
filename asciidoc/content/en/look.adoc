@@ -3,8 +3,9 @@
 :nav-order: 11
 
 Every colour the card has sits under *Colours* in the editor: the seven nodes,
-the extra values (one row per value set up), one row per consumer, and the stops
-of the state-of-charge gradient. Each row shows the colour the card is painting
+each PV source (where there are several), the extra values (one row per value
+set up), the dots, the arrows, each consumer with its ring and bars, and the
+stops of the state-of-charge gradient. Each row shows the colour the card is painting
 on the left and the configured value on the right — `Default` while none is set.
 
 
@@ -21,11 +22,15 @@ two air conditioners get the same blue rather than two similar ones.
 
 `CSS ▾` folds out a text field. That is the way in for anything that is not a
 hex value: `var(--primary-color)` stays bound to the theme instead of being
-frozen to a fixed value. That is why the field stayed — a picker on its own can
-only do `++#++rrggbb`.
+frozen to a fixed value. An empty field means the default; the button beside it
+brings it back.
 
-A consumer's colour therefore lives here, not on the consumer's own card. Two
-places for one setting would be one too many.
+*Dots* have the colour of their line by themselves. Without the tick *Dots in the
+colour of their line* every dot of the card gets the same colour.
+
+*PV sources* without a colour of their own get orange tones, *consumers* the
+colours of a palette in turn. A consumer's ring and bars take its colour until
+they have one of their own.
 
 The ends of the gradient are pinned: at 0% and 100% the colour can be changed,
 the percentage cannot, and neither can be removed — the card refuses a gradient

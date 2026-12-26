@@ -127,6 +127,40 @@ const TASK_CASES = {
   taskB: { pv: 2000, house: 2000, battery: -1000, grid: 1000 },
 };
 
+/**
+ * The day of the list's demo (LZ-18): its history lines show the twelve hours
+ * before half past twelve, so every device needs something to tell there - with
+ * the same power all morning most lines were a flat stroke (Markus 26.12.2026).
+ */
+function listDay(h) {
+  const within = (from, to) => h >= from && h < to;
+  const cycle = (hours, on, phase) => (h / hours + phase) % 1 < on;
+  // The heat pump: long runs in the cold morning, shorter ones later, each
+  // easing off towards its end.
+  const run = [[0.2, 1.3, 1500], [3.2, 4.6, 1700], [5.6, 7.9, 2200], [9.4, 10.4, 1600], [12, 13.4, 1900]]
+    .find(([from, to]) => within(from, to));
+  const hp = run ? run[2] * (1 - 0.35 * ((h - run[0]) / (run[1] - run[0]))) : 6;
+  // The buffer's heating rod takes surplus sun, more of it towards noon.
+  const rod = within(8.8, 9.5) ? 500 : within(10.1, 10.9) ? 1000 : within(11.2, 12.1) ? 1500 : 0;
+  // The car: cheap power at night, then the sun, a phase more at a time.
+  const wb = within(1, 2.6) ? 3700 : within(9.2, 10) ? 1400 : within(10, 11) ? 2300 : within(11, 15) ? 3700 : 0;
+  // A wash: heating, turning, heating again, turning, spinning. One in the
+  // morning, one that has just begun.
+  const wash = (at) => {
+    const m = (h - at) * 60;
+    if (m < 0 || m >= 105) return 0;
+    if (m < 25) return 2050;
+    if (m < 45) return 180;
+    if (m < 55) return 1900;
+    if (m < 90) return 120 + 90 * Math.abs(Math.sin(m));
+    return 480;
+  };
+  const washer = wash(7.4) + wash(12.2);
+  // Two fridges, each with a compressor of its own.
+  const fridges = 14 + (cycle(0.9, 0.42, 0.2) ? 85 : 0) + (cycle(1.3, 0.38, 0.45) ? 60 : 0);
+  return { hp, rod, wb, washer, fridges };
+}
+
 function powers(t, scene, shift = SHIFT) {
   const fixed = TASK_CASES[scene];
   if (fixed) {
@@ -181,15 +215,21 @@ function powers(t, scene, shift = SHIFT) {
   // and rests, a buffer heated now and then, a printer at work - all in the
   // same 90-second round as the car.
   const extras = scene === "consumers";
+  const day = scene === "pills" ? listDay(h) : undefined;
   const round = evPhase(t);
-  const hp = extras ? (round < 0.5 ? 2100 + wave(9, 120) : 25) : 0;
-  const rod = extras && round > 0.25 && round < 0.6 ? 1500 : 0;
+  const hp = extras ? (round < 0.5 ? 2100 + wave(9, 120) : 25) : (day?.hp ?? 0);
+  const rod = extras && round > 0.25 && round < 0.6 ? 1500 : (day?.rod ?? 0);
   // The printer prints on the start page too, its progress as a bar (L-20).
   const printer = extras || scene === "arrange" ? 120 + wave(7, 15) : 0;
   if (extras) {
     wb = round < 2 / 3 ? 7400 + wave(13, 150) : 0;
     c1 = 0;
     c3 = 0;
+  }
+  if (day) {
+    c2 = day.washer > 0 ? day.washer + wave(17, 40) : 0;
+    c4 = day.fridges;
+    wb = day.wb > 0 ? day.wb + wave(13, 30) : 0;
   }
   const house = 450 + c1 + c2 + c3 + c4 + wb + q1 + q2 + q3 + hp + rod + printer;
   const surplus = pv - house;
@@ -742,6 +782,14 @@ function start(host, { dark, lang }) {
     setInterval(clip, 500);
   }
   const ws = callWS(scene, clock);
+  // Home Assistant's own writing of a state: the decimals it carries, with the
+  // language's comma - without it "55.4 °C" stood in the German demo.
+  const formatEntityState = ({ state, attributes: { unit_of_measurement: unit } }) => {
+    if (!unit || !Number.isFinite(Number(state))) return state;
+    const digits = state.split(".")[1]?.length ?? 0;
+    const number = Number(state).toLocaleString(lang, { minimumFractionDigits: digits });
+    return `${number}${unit === "%" && lang === "en" ? "" : " "}${unit}`;
+  };
   // The outage page's switch picks the values of a day with or without grid.
   const now = () => {
     if (scene === "outagetoggle") return host.dataset.outage === "on" ? "outage" : "live";
@@ -757,6 +805,7 @@ function start(host, { dark, lang }) {
       locale: { language: lang, number_format: "language" },
       language: lang,
       callWS: ws,
+      formatEntityState,
     };
   };
   feed();

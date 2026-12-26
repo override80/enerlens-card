@@ -509,7 +509,7 @@
     "rest_min_w": "Darunter verschwindet der Rest aus der Liste. Leer: die „Mindestleistung in den Listen“. Ein hoher Wert blendet nicht zugeordnete Leistung aus; der Filter-Knopf hebt ihn nicht auf.",
     "rest_position": "Wirkt nur mit oben/unten: dann zählt der Platz in dieser Liste, auch gegenüber angepinnten Verbrauchern. Sonst wird der Rest nach Leistung einsortiert.",
     "rest_show": "„Immer“: Der Rest bleibt auch unter seiner Mindestleistung stehen. Ist er negativ oder fehlt der Hauswert, steht dort „—“. Er zählt nicht zur Höchstzahl der Verbraucher.",
-    "values": "Werte als Text unter Name und Leistung, je zwei nebeneinander – z. B. die kWh von heute aus einem Verbrauchszähler. Die Karte rechnet nichts, sie zeigt den Zustand der Entität. „In der Liste anzeigen: immer“ hält die Zeile samt Werten auch bei 0 W sichtbar. Ohne Entität bleibt der Platz leer – so steht ein Wert gezielt unter der Leistung.",
+    "values": "Werte als Text unter Name und Leistung, je zwei nebeneinander – z. B. die kWh von heute aus einem Verbrauchszähler. Die Karte rechnet nichts, sie zeigt den Zustand der Entität. „In der Liste zeigen: Immer“ hält die Zeile samt Werten auch bei 0 W sichtbar. Ohne Entität bleibt der Platz leer – so steht ein Wert gezielt unter der Leistung.",
     "entry_frame_all": "Rahmen ist für alle Verbraucher-Einträge eingeschaltet.",
     "list_consumer_frame": "Jede Zeile der Verbraucherliste – auch der Rest – bekommt einen abgerundeten Rahmen in ihrer Farbe, wie eine Pille. Ausgeschaltet gibt es den Rahmen auch einzeln, unter „Anzeige in der Liste“ des Eintrags. Standard: aus.",
     "list_solar_frame": "Jede PV-Zeile bekommt einen abgerundeten Rahmen in der Farbe ihrer Quelle, wie eine Pille. Standard: aus.",

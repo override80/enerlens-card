@@ -30,7 +30,8 @@ image::editor-derive-en-dark.png["House derived from the other quantities",490]
 
 Exactly one quantity may be derived — two unknowns cannot be solved from one
 equation, and the card says so rather than guessing. Derived nodes are labelled
-and are not clickable, because there is no entity behind them to show.
+and are not clickable, because there is no entity behind them to show. With grid
+or battery derived there is no link:energy.html[energy mode].
 
 *Want a history for the derived value?* A derived node has no entity, so
 tapping it cannot open Home Assistant's history. If you want that, let Home

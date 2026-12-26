@@ -4,8 +4,8 @@
 
 The card ships a GUI editor. Every entity form below — a single entity, an
 inverted one, two entities, or a derived quantity — is a choice in the form, so
-YAML is never required. Only the consumer palette stays YAML-only. The YAML is
-documented for people who prefer it.
+YAML is not required. The YAML is documented for people who prefer it. What
+exists only there is listed under <<yaml-only,In YAML only>>.
 
 A card added through the dashboard does not guess your sensors: it starts with
 the placeholders `sensor.solar_power` and `sensor.grid_power` and shows example
@@ -37,6 +37,40 @@ image::editor-consumers-en-light.png["The consumer list",490]
 
 [.only-dark]
 image::editor-consumers-en-dark.png["The consumer list",490]
+
+[[groups]]
+== Where is what
+
+The editor is laid out in groups, from top to bottom:
+
+[cols=",,",options="header",]
+|===
+|Group |Content |More on it
+|*Main entities* |power sensors of solar, grid, house and battery, the state of charge, several PV sources |link:balcony.html[Balcony solar and more PV], link:derive.html[Deriving a missing quantity]
+|*Main entities: labels, icons & extra values* |per node its name, icon, state word and extra values |link:extras.html[Extra values at the nodes]
+|*Consumers* |the consumers and the rest, per entry its position, condition and indicators |link:consumers.html[Extra values at the consumers], link:ev.html[Wallbox and EV]
+|*Grid outage (optional)* |the sensor that reports the state of the grid |link:outage.html[Grid outage]
+|*Display* → *Card* |light or dark, content width, arrangement, line form |link:layout.html[Arrangements]
+|*Display* → *Lists* |what holds for every list: place, arc, minimum power; inside it a sub-group each for the *Consumer list* and the *PV list* with frame and history line |link:consumers.html#frame[Frames and history line]
+|*Display* → *Rings* |consumer ring, PV ring, their animation |link:animation.html[Animations]
+|*Display* → *Power figures* |kilowatts or watts, decimals - for circles, lists and the detail window |link:options.html[All options]
+|*Quick buttons* |what the buttons in the card's header offer |link:quick.html[Quick buttons], link:energy.html[Energy over a period]
+|*Flows* |dots, speed, line width, idle lines |link:animation.html[Animations]
+|*Colours* |every colour of the card |link:look.html[Colours and look]
+|===
+
+[[yaml-only]]
+== In YAML only
+
+These settings have no field in the editor. Where the YAML has them, the editor
+leaves them as they are:
+
+* `flow.battery_task` - what the battery is for, see
+link:animation.html#battery-task[Animations]
+* `view.remember: false` - the card does not remember what it showed last
+* `view.default_mode`, `view.default_energy`, `view.default_pv_scale`,
+`list.default_scope` - what a quick button starts with the very first time
+* `colors.consumer_palette` - the colours handed to the consumers in turn
 
 == Minimal
 

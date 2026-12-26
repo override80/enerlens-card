@@ -25,9 +25,8 @@ Tipp auf die Zeile öffnet in Home Assistant das Fenster mit dem Verlauf der
 Leistung und jedes Zusatzwerts.
 
 Im Editor steht das alles beim Verbraucher unter *Anzeige in der
-Liste*; die Farben von
-Ring und Balken unter *Farben*. Die Wärmepumpe aus der Demo sieht dort so
-aus – oben angepinnt, mit Farbband, Warmwasser als Balken oben:
+Liste*; die Farben von Ring und Balken unter *Farben*. Die Wärmepumpe aus der
+Demo sieht dort so aus – oben angepinnt, mit Farbband, Warmwasser als Balken oben:
 
 [.only-light]
 image::editor-consumer-display-de-light.png["Die Anzeige eines Verbrauchers in der Liste, im Editor",490]
@@ -125,7 +124,7 @@ das Fenster der Zeile, dort mit einem Diagramm je Zahlenwert. Textwerte wie
 * Im Energie-Modus bleiben sie wie die übrigen Zusatzanzeigen stehen (mit
 „· jetzt“ im Tooltip); `in_energy: false` blendet sie aus, ihr Platz bleibt.
 * Werte halten eine Zeile nicht in der Liste. Wer sie auch bei 0 W sehen will,
-stellt _In der Liste anzeigen_ auf _immer_ oder eine Bedingung (siehe unten).
+stellt _In der Liste zeigen_ auf _immer_ oder eine Bedingung (siehe unten).
 * Auch die Rest-Zeile kann Werte haben, z. B. die Außentemperatur.
 * Ein Eintrag ohne Entität (`- {}`) ist ein *Platzhalter*: Er hält seinen
 Platz frei und zeigt nichts. So steht ein Wert gezielt unter der Leistung,
@@ -135,38 +134,48 @@ Editor bleibt dafür einfach die Entität leer.
 Im Editor stehen sie beim Verbraucher unter _Zusatzwerte_: _Zusatzwert
 hinzufügen_, dann Entität, Vorsatz und Stellen; ziehen ändert die Reihenfolge.
 
-*Rahmen:* Mit `list.consumer_frame: true` (im Editor unter
-_Darstellung → Listen → Verbraucherliste_: _Rahmen um Verbraucher-Einträge_) steht jede Zeile – auch der Rest – in einem abgerundeten Rahmen
-ihrer Farbe, wie eine Pille. Das passt besonders zu wenigen Verbrauchern mit
-mehreren Werten. Die Fächerlinie endet am Rahmen; ein Farbband (_Hervorheben_)
-tönt die Fläche darin. Die PV-Zeilen haben einen eigenen Schalter:
-`list.solar_frame: true` (_Rahmen um PV-Zeilen_ in der Untergruppe _PV-Liste_)
-rahmt jede PV-Zeile in der Farbe ihrer Quelle. Jede Liste wird für sich gerahmt.
+[[rahmen]]
+== Rahmen
+
+Mit `list.consumer_frame: true` steht jede Zeile – auch der Rest – in einem
+abgerundeten Rahmen ihrer Farbe, wie eine Pille. Das passt besonders zu wenigen
+Verbrauchern mit mehreren Werten. Die Fächerlinie endet am Rahmen; ein Farbband
+(_Hervorheben_) tönt die Fläche darin. Im Editor: _Darstellung → Listen →
+Verbraucherliste_, _Rahmen um Verbraucher-Einträge_.
+
+Die PV-Zeilen haben einen eigenen Schalter: `list.solar_frame: true` (_Rahmen um
+PV-Zeilen_ in der Untergruppe _PV-Liste_) rahmt jede PV-Zeile in der Farbe ihrer
+Quelle.
 
 Einzelne Einträge bekommen ihren Rahmen mit `frame: true` am Verbraucher oder am
-Rest (im Editor unter _Anzeige in der Liste_ des Eintrags: _Rahmen um diesen Eintrag_) –
-etwa ein angepinnter, hervorgehobener Verbraucher. Ist `list.consumer_frame` an, haben ohnehin
-alle einen Rahmen, und der Schalter am Eintrag ist ausgegraut. Die übrigen Zeilen –
-auch PV-Zeilen ohne Rahmen – rücken so ein, dass Marken, Namen und Werte untereinander stehen; ein Farbband an
-einer Zeile ohne Rahmen hat dieselbe Form, nur ohne Linie.
+Rest (im Editor unter _Anzeige in der Liste_ des Eintrags: _Rahmen um diesen
+Eintrag_) – etwa ein angepinnter, hervorgehobener Verbraucher:
 
-Die Zeilen können auch auf einem Bogen stehen (`list.arc`). Die Linien kommen
-radial aus dem Kreis; mit `flow.radial: false` aus einem Punkt, solange Platz
-ist, und auseinander, je enger es wird – siehe _Anordnungen_.
+[source,yaml]
+----
+consumers:
+  - entity: sensor.wallbox_leistung
+    position: top
+    highlight:
+      band: true
+    frame: true
+----
 
-*Verlaufslinie:* Mit `list.history.consumers: true` (im Editor unter
-_Darstellung → Listen → Verbraucherliste_: _Verlaufslinie bei Verbrauchern_) zeigt jede Verbraucher-Zeile – auch der Rest –
+Ist `list.consumer_frame` an, haben ohnehin alle einen Rahmen, und der Schalter
+am Eintrag ist ausgegraut. Die übrigen Zeilen – auch PV-Zeilen ohne Rahmen –
+rücken so ein, dass Marken, Namen und Werte untereinander stehen; ein Farbband
+an einer Zeile ohne Rahmen hat dieselbe Form, nur ohne Linie.
+
+Die Zeilen können auch auf einem Bogen stehen, und die Linien dorthin lassen
+sich umstellen – siehe link:layout.html[Anordnungen].
+
+[[verlauf]]
+== Verlaufslinie
+
+Mit `list.history.consumers: true` zeigt jede Verbraucher-Zeile – auch der Rest –
 eine kleine Linie mit dem ungefähren Leistungsverlauf der letzten 12 Stunden,
-jede auf ihrer eigenen Skala: Man sieht, *wann* etwas lief; wie viel, steht in der
-Zahl. Die Daten kommen aus der 5-Minuten-Statistik von Home Assistant, der Tooltip
-nennt den höchsten 5-Minuten-Mittelwert. `list.history.solar` tut dasselbe für die
-PV-Zeilen. Die Linie steht automatisch neben der Leistung, wenn Platz ist, sonst
-unter der Zeile (`place`), der Zeitraum ist 1 bis 24 Stunden (`hours`);
-beides steht im Editor unter _Darstellung → Listen_ und gilt für beide Listen.
-Im Energie-Modus gibt es keine Linie, ihr Platz bleibt. Eine Linie bekommen nur
-Sensoren, die eine Leistung messen. In der Vorschau des Editors und im
-Bearbeitungsmodus des Dashboards wird sie einmal geladen und dann nicht mehr
-aktualisiert.
+jede auf ihrer eigenen Skala: Man sieht, *wann* etwas lief; wie viel, steht in
+der Zahl. `list.history.solar` tut dasselbe für die PV-Zeilen.
 
 [source,yaml]
 ----
@@ -178,15 +187,17 @@ list:
     hours: 12        # 1 bis 24
 ----
 
-[source,yaml]
-----
-consumers:
-  - entity: sensor.wallbox_power
-    position: top
-    highlight:
-      band: true
-    frame: true
-----
+Die Linie steht automatisch neben der Leistung, wenn Platz ist, sonst unter der
+Zeile (`place`); der Zeitraum ist 1 bis 24 Stunden (`hours`). Beides gilt für
+beide Listen. Im Editor stehen die Schalter in den Untergruppen
+_Verbraucherliste_ und _PV-Liste_ unter _Darstellung → Listen_; Lage und Zeitraum
+erscheinen darüber, sobald eine Linie eingeschaltet ist.
+
+Die Daten kommen aus der 5-Minuten-Statistik von Home Assistant, der Tooltip
+nennt den höchsten 5-Minuten-Mittelwert. Eine Linie bekommen nur Sensoren, die
+eine Leistung messen. Im Energie-Modus gibt es keine Linie, ihr Platz bleibt. In
+der Vorschau des Editors und im Bearbeitungsmodus des Dashboards wird sie einmal
+geladen und dann nicht mehr aktualisiert.
 
 [[halten]]
 == Anpinnen, halten, hervorheben

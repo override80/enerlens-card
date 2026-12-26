@@ -12,7 +12,7 @@
 <link rel="icon" href="../assets/brand/favicon-lupe.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/brand/favicon-lupe-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/style.css?v=164579cf">
+<link rel="stylesheet" href="../assets/style.css?v=234989b1">
 <link rel="stylesheet" href="../pagefind/pagefind-ui.css">
 </head>
 <body>
@@ -57,8 +57,9 @@
 <div class="sectionbody">
 <div class="paragraph">
 <p>Every colour the card has sits under <strong>Colours</strong> in the editor: the seven nodes,
-the extra values (one row per value set up), one row per consumer, and the stops
-of the state-of-charge gradient. Each row shows the colour the card is painting
+each PV source (where there are several), the extra values (one row per value
+set up), the dots, the arrows, each consumer with its ring and bars, and the
+stops of the state-of-charge gradient. Each row shows the colour the card is painting
 on the left and the configured value on the right — <code>Default</code> while none is set.</p>
 </div>
 <div class="imageblock only-light">
@@ -80,12 +81,17 @@ two air conditioners get the same blue rather than two similar ones.</p>
 <div class="paragraph">
 <p><code>CSS ▾</code> folds out a text field. That is the way in for anything that is not a
 hex value: <code>var(--primary-color)</code> stays bound to the theme instead of being
-frozen to a fixed value. That is why the field stayed — a picker on its own can
-only do <code>#rrggbb</code>.</p>
+frozen to a fixed value. An empty field means the default; the button beside it
+brings it back.</p>
 </div>
 <div class="paragraph">
-<p>A consumer&#8217;s colour therefore lives here, not on the consumer&#8217;s own card. Two
-places for one setting would be one too many.</p>
+<p><strong>Dots</strong> have the colour of their line by themselves. Without the tick <strong>Dots in the
+colour of their line</strong> every dot of the card gets the same colour.</p>
+</div>
+<div class="paragraph">
+<p><strong>PV sources</strong> without a colour of their own get orange tones, <strong>consumers</strong> the
+colours of a palette in turn. A consumer&#8217;s ring and bars take its colour until
+they have one of their own.</p>
 </div>
 <div class="paragraph">
 <p>The ends of the gradient are pinned: at 0% and 100% the colour can be changed,
@@ -147,6 +153,6 @@ reach it.</p>
 </div>
 <footer class="foot">EnerLens Card · © 2026 Markus Wawersich · <a href="https://github.com/wawersich/enerlens-card">GitHub</a> · MIT licence</footer>
 <script src="../pagefind/pagefind-ui.js"></script>
-<script type="module" src="../assets/site.js?v=d2d3fa74"></script>
+<script type="module" src="../assets/site.js?v=e6063361"></script>
 </body>
 </html>

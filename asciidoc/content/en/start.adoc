@@ -53,7 +53,7 @@ period]).
 one tap: now or average, power or energy, the PV scale, short or full consumer
 list. Each one steps on with every tap or, expanded, shows all its values side
 by side. For all of them together there are three styles: *Segment buttons*,
-*Segment buttons compact* and *Single buttons*. Which values a quick button
+*Segment buttons, compact* and *Single buttons*. Which values a quick button
 offers is up to you; with a single value it disappears and the card shows the
 same on every device. Every card remembers where it was left (see
 link:quick.html[Quick buttons]).

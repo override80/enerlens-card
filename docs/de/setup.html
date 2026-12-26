@@ -12,7 +12,7 @@
 <link rel="icon" href="../assets/brand/favicon-lupe.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/brand/favicon-lupe-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/style.css?v=164579cf">
+<link rel="stylesheet" href="../assets/style.css?v=234989b1">
 <link rel="stylesheet" href="../pagefind/pagefind-ui.css">
 </head>
 <body>
@@ -58,9 +58,9 @@
 <div class="paragraph">
 <p>Die Karte bringt einen GUI-Editor mit. Jede Entitätsform unten — eine Entität,
 eine mit umgedrehtem Vorzeichen, zwei Entitäten oder eine abgeleitete Größe —
-ist im Formular eine Auswahl; YAML braucht es also nie. Nur die Verbraucher-
-palette bleibt dem YAML vorbehalten. Das YAML ist für alle dokumentiert, die es
-vorziehen.</p>
+ist im Formular eine Auswahl; YAML braucht es also nicht. Das YAML ist für alle
+dokumentiert, die es vorziehen. Was es nur dort gibt, steht unter
+<a href="#nur-yaml">Nur in YAML</a>.</p>
 </div>
 <div class="paragraph">
 <p>Eine über das Dashboard neu angelegte Karte rät deine Sensoren nicht: Sie
@@ -109,6 +109,104 @@ durch Ziehen ändern.</p>
 <div class="content">
 <img src="../images/editor-consumers-de-dark.png" alt="Die Verbraucherliste" width="490">
 </div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="gruppen"><a class="anchor" href="#gruppen"></a>Wo steht was</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Der Editor ist in Gruppen gegliedert, von oben nach unten:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Gruppe</th>
+<th class="tableblock halign-left valign-top">Inhalt</th>
+<th class="tableblock halign-left valign-top">Mehr dazu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Basis-Entitäten</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Leistungs-Sensoren von PV, Netz, Haus und Batterie, der Ladezustand, mehrere PV-Quellen</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="balcony.html">Balkonkraftwerk und weitere PV</a>, <a href="derive.html">Fehlende Größen ableiten</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Basis-Entitäten: Beschriftung, Icons &amp; Zusatzwerte</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">je Knoten Name, Icon, Zustandswort und zusätzliche Werte</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="extras.html">Zusatzwerte an den Knoten</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Verbraucher</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">die Verbraucher und der Rest, je Eintrag Position, Bedingung und Zusatzanzeigen</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="consumers.html">Zusatzwerte an den Verbrauchern</a>, <a href="ev.html">Wallbox und E-Auto</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Netzausfall (optional)</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">der Sensor, der den Netzstatus meldet</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="outage.html">Netzausfall</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Darstellung</strong> → <strong>Karte</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">hell oder dunkel, Inhaltsbreite, Anordnung, Linienform</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="layout.html">Anordnungen</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Darstellung</strong> → <strong>Listen</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">was für alle Listen gilt: Lage, Bogen, Mindestleistung; darin je eine Untergruppe für <strong>Verbraucherliste</strong> und <strong>PV-Liste</strong> mit Rahmen und Verlaufslinie</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="consumers.html#rahmen">Rahmen und Verlaufslinie</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Darstellung</strong> → <strong>Ringe</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Verbraucher-Ring, PV-Ring, ihre Animation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="animation.html">Animationen</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Darstellung</strong> → <strong>Leistungswerte</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kilowatt oder Watt, Nachkommastellen – für Kreise, Listen und Detail-Fenster</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="options.html">Alle Optionen</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Quick-Buttons</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">was die Buttons im Kopf der Karte anbieten</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="quick.html">Quick-Buttons</a>, <a href="energy.html">Energie für einen Zeitraum</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Flüsse</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Punkte, Tempo, Liniendicke, ruhende Linien</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="animation.html">Animationen</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Farben</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">alle Farben der Karte</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="look.html">Farben und Aussehen</a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="nur-yaml"><a class="anchor" href="#nur-yaml"></a>Nur in YAML</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Diese Einstellungen haben im Editor kein Feld. Stehen sie im YAML, lässt er sie
+unverändert:</p>
+</div>
+<div class="ulist">
+<ul>
+<li><code>flow.battery_task</code> – die Aufgabe des Akkus, siehe
+<a href="animation.html#battery-task">Animationen</a></li>
+<li><code>view.remember: false</code> – die Karte merkt sich nicht, worauf sie zuletzt stand</li>
+<li><code>view.default_mode</code>, <code>view.default_energy</code>, <code>view.default_pv_scale</code>,
+<code>list.default_scope</code> – womit ein Quick-Button beim allerersten Öffnen startet</li>
+<li><code>colors.consumer_palette</code> – die Farben, die reihum an die Verbraucher gehen</li>
+</ul>
 </div>
 </div>
 </div>
@@ -244,6 +342,6 @@ das Fenster eine Linie mit Vorzeichen, Einspeisung bzw. Laden unter null.</p>
 </div>
 <footer class="foot">EnerLens Card · © 2026 Markus Wawersich · <a href="https://github.com/wawersich/enerlens-card">GitHub</a> · MIT-Lizenz</footer>
 <script src="../pagefind/pagefind-ui.js"></script>
-<script type="module" src="../assets/site.js?v=d2d3fa74"></script>
+<script type="module" src="../assets/site.js?v=e6063361"></script>
 </body>
 </html>

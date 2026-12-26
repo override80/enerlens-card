@@ -4,9 +4,9 @@
 
 Die Karte bringt einen GUI-Editor mit. Jede Entitätsform unten — eine Entität,
 eine mit umgedrehtem Vorzeichen, zwei Entitäten oder eine abgeleitete Größe —
-ist im Formular eine Auswahl; YAML braucht es also nie. Nur die Verbraucher-
-palette bleibt dem YAML vorbehalten. Das YAML ist für alle dokumentiert, die es
-vorziehen.
+ist im Formular eine Auswahl; YAML braucht es also nicht. Das YAML ist für alle
+dokumentiert, die es vorziehen. Was es nur dort gibt, steht unter
+<<nur-yaml,Nur in YAML>>.
 
 Eine über das Dashboard neu angelegte Karte rät deine Sensoren nicht: Sie
 startet mit den Platzhaltern `sensor.solar_power` und `sensor.grid_power` und
@@ -40,6 +40,40 @@ image::editor-consumers-de-light.png["Die Verbraucherliste",490]
 
 [.only-dark]
 image::editor-consumers-de-dark.png["Die Verbraucherliste",490]
+
+[[gruppen]]
+== Wo steht was
+
+Der Editor ist in Gruppen gegliedert, von oben nach unten:
+
+[cols=",,",options="header",]
+|===
+|Gruppe |Inhalt |Mehr dazu
+|*Basis-Entitäten* |Leistungs-Sensoren von PV, Netz, Haus und Batterie, der Ladezustand, mehrere PV-Quellen |link:balcony.html[Balkonkraftwerk und weitere PV], link:derive.html[Fehlende Größen ableiten]
+|*Basis-Entitäten: Beschriftung, Icons & Zusatzwerte* |je Knoten Name, Icon, Zustandswort und zusätzliche Werte |link:extras.html[Zusatzwerte an den Knoten]
+|*Verbraucher* |die Verbraucher und der Rest, je Eintrag Position, Bedingung und Zusatzanzeigen |link:consumers.html[Zusatzwerte an den Verbrauchern], link:ev.html[Wallbox und E-Auto]
+|*Netzausfall (optional)* |der Sensor, der den Netzstatus meldet |link:outage.html[Netzausfall]
+|*Darstellung* → *Karte* |hell oder dunkel, Inhaltsbreite, Anordnung, Linienform |link:layout.html[Anordnungen]
+|*Darstellung* → *Listen* |was für alle Listen gilt: Lage, Bogen, Mindestleistung; darin je eine Untergruppe für *Verbraucherliste* und *PV-Liste* mit Rahmen und Verlaufslinie |link:consumers.html#rahmen[Rahmen und Verlaufslinie]
+|*Darstellung* → *Ringe* |Verbraucher-Ring, PV-Ring, ihre Animation |link:animation.html[Animationen]
+|*Darstellung* → *Leistungswerte* |Kilowatt oder Watt, Nachkommastellen – für Kreise, Listen und Detail-Fenster |link:options.html[Alle Optionen]
+|*Quick-Buttons* |was die Buttons im Kopf der Karte anbieten |link:quick.html[Quick-Buttons], link:energy.html[Energie für einen Zeitraum]
+|*Flüsse* |Punkte, Tempo, Liniendicke, ruhende Linien |link:animation.html[Animationen]
+|*Farben* |alle Farben der Karte |link:look.html[Farben und Aussehen]
+|===
+
+[[nur-yaml]]
+== Nur in YAML
+
+Diese Einstellungen haben im Editor kein Feld. Stehen sie im YAML, lässt er sie
+unverändert:
+
+* `flow.battery_task` – die Aufgabe des Akkus, siehe
+link:animation.html#battery-task[Animationen]
+* `view.remember: false` – die Karte merkt sich nicht, worauf sie zuletzt stand
+* `view.default_mode`, `view.default_energy`, `view.default_pv_scale`,
+`list.default_scope` – womit ein Quick-Button beim allerersten Öffnen startet
+* `colors.consumer_palette` – die Farben, die reihum an die Verbraucher gehen
 
 == Minimal
 

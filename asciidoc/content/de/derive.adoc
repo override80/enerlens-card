@@ -31,7 +31,8 @@ image::editor-derive-de-dark.png["Haus abgeleitet aus den anderen Größen",490]
 Genau eine Größe darf abgeleitet werden — zwei Unbekannte lassen sich aus einer
 Gleichung nicht bestimmen, und die Karte sagt das, statt zu raten. Abgeleitete
 Knoten sind gekennzeichnet und nicht anklickbar, weil keine Entität dahinter
-steht, deren Verlauf man zeigen könnte.
+steht, deren Verlauf man zeigen könnte. Sind Netz oder Batterie abgeleitet, gibt
+es den link:energy.html[Energie-Modus] nicht.
 
 *Verlauf für den abgeleiteten Wert?* Ein abgeleiteter Knoten hat keine
 Entität, also kann ein Tipp darauf keinen Verlauf öffnen. Wer den will, lässt

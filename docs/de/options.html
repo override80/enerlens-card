@@ -12,7 +12,7 @@
 <link rel="icon" href="../assets/brand/favicon-lupe.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/brand/favicon-lupe-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/style.css?v=164579cf">
+<link rel="stylesheet" href="../assets/style.css?v=234989b1">
 <link rel="stylesheet" href="../pagefind/pagefind-ui.css">
 </head>
 <body>
@@ -115,7 +115,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>min_consumer_w</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>10</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Verbraucher darunter zählen zum Rest (außer mit ausgeschaltetem Filter, siehe Quick-Buttons); ein eigenes <code>min_w</code> am Verbraucher hat Vorrang</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Verbraucher und PV-Quellen darunter fehlen in ihrer Liste, Verbraucher zählen dann zum Rest (außer mit ausgeschaltetem Filter, siehe Quick-Buttons); ein eigenes <code>min_w</code> am Verbraucher hat Vorrang</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>max_consumers</code></p></td>
@@ -125,7 +125,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>update_interval_s</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>5</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Wie oft die Liste neu sortiert</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Alle wie viele Sekunden sich die Listen neu sortieren</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>power.unit</code></p></td>
@@ -180,7 +180,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>list.arc</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Bogenförmige Liste: Alle Zeilen einer Liste – PV-Zeilen und Verbraucher – stehen auf einem gemeinsamen Bogen, neben und unter der Zeichnung. Die Zeilen in der Mitte bleiben außen, die anderen rücken zur Zeichnung hin, höchstens um die Hälfte des freien Raums; Namen und Werte stehen dann nicht mehr untereinander. Bei „Quadrat · PV links“ hat jede Seite ihren eigenen Bogen</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Bogenförmige Listen: Alle Zeilen einer Liste – PV-Zeilen und Verbraucher – stehen auf einem gemeinsamen Bogen, neben und unter der Zeichnung. Die Zeilen in der Mitte bleiben außen, die anderen rücken zur Zeichnung hin, höchstens um die Hälfte des freien Raums; Namen und Werte stehen dann nicht mehr untereinander. Bei „Quadrat · PV links“ hat jede Seite ihren eigenen Bogen</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>list.history.consumers</code></p></td>
@@ -245,7 +245,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>view.remember</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Den letzten Wert jedes Quick-Buttons und den Zeitraum im Detail-Fenster in diesem Browser merken</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Den letzten Wert jedes Quick-Buttons und den Zeitraum im Detail-Fenster in diesem Browser merken, nur YAML</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>memory_id</code></p></td>
@@ -268,9 +268,14 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">Quick-Button Listenumfang: <code>filtered</code>, <code>full</code>; einer = fest</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>view.default_mode</code>, <code>view.default_energy</code>, <code>view.default_pv_scale</code>, <code>list.default_scope</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>current</code>, <code>power</code>, <code>share</code>, <code>filtered</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Startwert des Quick-Buttons beim allerersten Öffnen, nur YAML; danach gilt, was die Karte sich gemerkt hat. Bietet der Quick-Button den Wert nicht an, startet er mit dem ersten</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>view.quick_style</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>segment</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Darstellung aller Quick-Buttons: <code>segment</code> (Segment-Buttons), <code>segment_compact</code> (Segment-Buttons kompakt, flacher), <code>single</code> (Einzel-Buttons)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Aussehen aller Quick-Buttons: <code>segment</code> (Segment-Buttons), <code>segment_compact</code> (Segment-Buttons kompakt, flacher), <code>single</code> (Einzel-Buttons)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>view.energy_highlight</code></p></td>
@@ -395,7 +400,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>colors.consumer_palette</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">10 Farben</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Reihum für Verbraucher ohne eigene Farbe</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reihum für Verbraucher ohne eigene Farbe, nur YAML</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>colors.arrows</code></p></td>
@@ -452,6 +457,6 @@ Linie.</p>
 </div>
 <footer class="foot">EnerLens Card · © 2026 Markus Wawersich · <a href="https://github.com/wawersich/enerlens-card">GitHub</a> · MIT-Lizenz</footer>
 <script src="../pagefind/pagefind-ui.js"></script>
-<script type="module" src="../assets/site.js?v=d2d3fa74"></script>
+<script type="module" src="../assets/site.js?v=e6063361"></script>
 </body>
 </html>

@@ -239,9 +239,8 @@ Haus und Rest beginnen mit der Karte. Bei Jahr und 365 Tagen holt die Karte die
 Tage vor ihrem Beginn im Hintergrund; ist das Fenster schneller, rechnet es sie
 beim Öffnen nach.
 
-*Wie sicher ein Wert ist.* Die Statistik von Home Assistant kann Löcher haben
-
-* ein Neustart, eine Integration, die ausgefallen war. Fehlt in einer Stunde
+*Wie sicher ein Wert ist.* Die Statistik von Home Assistant kann Löcher haben –
+ein Neustart, eine Integration, die ausgefallen war. Fehlt in einer Stunde
 einer der Bilanzwerte (PV, Bezug, Einspeisung, Entladen, Laden, Haus), ergänzt
 die Karte ihn aus den anderen fünf, sonst aus derselben Stunde des Vortags (oder
 Folgetags). Eine Stunde ohne PV zählt als null, wenn der letzte gemessene
