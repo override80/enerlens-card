@@ -101,7 +101,8 @@ const markup = (host: HTMLElement) =>
     .trim();
 
 describe("rows without values stay as they were (LZ-2, LZ-14)", () => {
-  // Captured before the values were built: a list without them is the same markup.
+  // Captured before the values were built: a list without them is the same markup
+  // - but for the heading, which list.title no longer draws (L-10, 26.12.2026).
   const plain = config(
     [
       {

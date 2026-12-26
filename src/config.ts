@@ -1555,6 +1555,7 @@ const BLOCK_KEYS: Readonly<Record<string, ReadonlySet<string>>> = {
   entities: new Set(["solar", "grid", "battery", "house", "battery_soc", "grid_status"]),
   list: new Set([
     "enabled",
+    // Known and without effect (L-10): an old card gets no warning for it.
     "title",
     "rest_label",
     "always_below",
@@ -1842,7 +1843,6 @@ function readConfig(raw: RawConfig, hass?: HomeAssistant): Config {
         !isUnset(rawList.rest_label),
         hass,
       ),
-      title: readString(rawList.title, "list.title", hass),
       alwaysBelow: readBoolean(rawList.always_below, "list.always_below", false, hass),
       // `list.frame` was never released: renamed, not read (LZ-8, 11.12.2026).
       consumerFrame: readBoolean(rawList.consumer_frame, "list.consumer_frame", false, hass),

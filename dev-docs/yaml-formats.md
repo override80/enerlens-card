@@ -543,6 +543,15 @@ and is ignored. Nested blocks are not checked for unknown keys.
   PV-11.) With several sources every one stays on its row, at 0 W too,
   whatever the list scope. Anything but a boolean is an error, as for every
   switch. 1.5.2 warns about it as an unknown key, no error card.
+- `list.title`: **INCOMPATIBLE - no longer supported, no replacement.** The key
+  is still known, so an old card gets neither an error nor a warning, but the
+  heading is not drawn any more. It stood above the whole list block, which
+  since the PV rows (1.0.0) holds more than one list, so it named none of them.
+  Discussed with and approved by Markus (26.12.2026: "Soll keine Wirkung mehr
+  haben, karte soll wert ignorieren"). The editor keeps the key as written.
+  `test/legacy/v0.1.0/all-blocks.expected.json` lost its `list.title` with it.
+  **MIGRATION NEEDED** only for the text: a heading above the card is `title`,
+  one above the list a card of its own.
 - No new legacy spelling, so no new configuration under `test/legacy/`.
 
 ---
@@ -558,6 +567,7 @@ and is ignored. Nested blocks are not checked for unknown keys.
 | `consumers[].charge.show: charging` / unset | no `show` | 1.3.0 | yes | `readCharge` | `consumer-hold.test.ts` |
 | `consumers[].charge.soc` (+ `label`) | `indicators: {ring: {entity, label}, idle_value: ring, in_energy: true}` | 1.3.0 | yes | `readCharge` | `indicators.test.ts`, `migration-l18.test.ts`, `editor.test.ts` |
 | `list.rest_label`, `icons.rest`, `colors.rest` | `consumers[]` entry `type: rest` with `name`, `icon`, `color` | 1.3.0 | yes | `readRest` / `restValue` (normalizeConfig) | `rest-entry.test.ts`, `editor-rest.test.ts`, `legacy/` |
+| `list.title` | none | 1.6.0 (dev) | no (known, without effect) | - | `config.test.ts`, `editor-malformed.test.ts`, `legacy/` |
 | `power.unit: auto` + `decimals` (0.5.1) | `power.unit: auto` + `digits` | 0.5.2 | no (`decimals` ignored for `auto`) | - | - |
 
 Not legacy, but accepted and ignored since it was introduced:
@@ -577,6 +587,9 @@ Not legacy, but accepted and ignored since it was introduced:
    (`min_w`, else `min_consumer_w`) instead of `flow.min_w`. This only matters
    when the two differ. To keep the old switch point, set `consumers[].min_w`
    to the old `flow.min_w` value; this also changes when the row is listed.
+
+5. **1.6.0 (dev) - `list.title` has no effect.** Remove the key; there is no
+   heading above the list any more.
 
 These are deliberate default changes that render differently but can be undone
 with one key, so they are classed CHANGED-COMPATIBLE, not incompatible:

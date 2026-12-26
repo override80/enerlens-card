@@ -1069,23 +1069,9 @@ export const styles = css`
     grid-column: 2;
   }
 
-  /* The title keeps the whole width, as before, and does not widen the rows'
-     column: an item spanning a flexible track does not size the others. */
-  .list:not(.stacked) > .list-title {
-    grid-column: 1 / -1;
-  }
-
   .list:not(.stacked) .rows,
   .list:not(.stacked) .pv-rows {
     min-width: 0;
-  }
-
-  .list-title {
-    margin: 0 0 2px;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--secondary-text-color);
   }
 
   /* No rules between rows: the swatches group the list well enough and

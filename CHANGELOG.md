@@ -101,6 +101,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   an `in_energy: false` the next time the consumer is edited.
 - **Editor:** *Ring* and *Fill* of the indicators are now called *Icon ring*
   and *Icon fill*.
+- **`list.title` has no effect any more.** With consumer and PV rows in one
+  block the heading above the list belonged to neither, and beside the drawing
+  it ran into the PV lines. A card that still sets it works as before, without
+  the heading.
 
 ### Fixed
 - **No two chart axis labels alike.** In the detail window the power, kWh and

@@ -44,7 +44,6 @@
   "list": {
     "enabled": true,
     "restLabel": "Other",
-    "title": "Consumers",
     "alwaysBelow": false,
     "solar": false,
     "scope": [

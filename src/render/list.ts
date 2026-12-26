@@ -297,7 +297,6 @@ export function renderList(
       }"
       style="--el-row-h:${rowHeight(count)}px"
     >
-      ${config.list.title ? html`<p class="list-title">${config.list.title}</p>` : nothing}
       ${solarRows.length > 0 && !solarApart ? renderSolarRows(solarRows, config, hass, onEntry, stacked, history) : nothing}
       ${consumers ? renderConsumers(breakdown, config, hass, onEntry, stacked, consumerFrames, history) : nothing}
     </div>

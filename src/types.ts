@@ -353,7 +353,11 @@ export interface RawConfig extends LovelaceCardConfig {
   list?: {
     enabled?: boolean;
     rest_label?: string;
-    title?: string;
+    /**
+     * Without effect since 1.6.0 (REQ L-10, Markus 26.12.2026): a heading above
+     * the list block, which belongs to none of several lists.
+     */
+    title?: unknown;
     always_below?: boolean;
     /** A frame around each row of consumers and rest (LZ-8). */
     consumer_frame?: boolean;
@@ -655,7 +659,6 @@ export interface Config {
   list: {
     enabled: boolean;
     restLabel?: string;
-    title?: string;
     alwaysBelow: boolean;
     /** A frame around each row of consumers and rest (LZ-8): `list.consumer_frame`. */
     consumerFrame: boolean;

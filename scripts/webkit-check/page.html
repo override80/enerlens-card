@@ -174,10 +174,8 @@ const config = {
             { entity: "sensor.pv3", name: "Balkon", kwp: 1 },
           ], grid: "sensor.g", house: "sensor.h", battery: "sensor.b" }
       : { solar: "sensor.s", grid: "sensor.g", house: "sensor.h", battery: "sensor.b" },
-  // "right" carries a list title wider than any row: it must not widen the
-  // rows' shared column (PV-7).
   // right and triangle framed (LZ-8): frames beside PV rows in other arrangements.
-  ...(LAYOUT ? { layout: LAYOUT, list: { solar: true, consumer_frame: scene === "right" || scene === "triangle", ...(scene === "right" ? { title: "Alle Verbraucher und PV-Quellen dieses Hauses" } : {}) } } : {}),
+  ...(LAYOUT ? { layout: LAYOUT, list: { solar: true, consumer_frame: scene === "right" || scene === "triangle" } } : {}),
   ...(scene === "quick" ? { view: {
     energy_periods: ["power"], quick_style: "segment_compact",
     expanded: ["modes", "pv_scales", "scope"], remember: false,

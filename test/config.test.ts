@@ -496,18 +496,23 @@ describe("list and ring defaults (L-1, R-1)", () => {
     expect(config.list.enabled).toBe(true);
   });
 
-  it("leaves rest_label and title undefined so they can be localized (L-5, L-10)", () => {
-    const config = normalizeConfig(cfg());
-    expect(config.list.restLabel).toBeUndefined();
-    expect(config.list.title).toBeUndefined();
+  it("leaves rest_label undefined so it can be localized (L-5)", () => {
+    expect(normalizeConfig(cfg()).list.restLabel).toBeUndefined();
   });
 
-  it("keeps a configured rest_label and title unchanged (L-5, N-7)", () => {
-    const config = normalizeConfig(
-      cfg({ list: { rest_label: "Sonstiges", title: "Verbraucher" } }),
-    );
+  it("keeps a configured rest_label unchanged (L-5, N-7)", () => {
+    const config = normalizeConfig(cfg({ list: { rest_label: "Sonstiges" } }));
     expect(config.list.restLabel).toBe("Sonstiges");
-    expect(config.list.title).toBe("Verbraucher");
+  });
+
+  it("ignores list.title, whatever it holds, without an error or a warning (L-10)", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    for (const title of ["Verbraucher", "", null, 5, ["x"], { a: 1 }]) {
+      const config = normalizeConfig(cfg({ list: { title } as never }));
+      expect(config.list).toEqual(normalizeConfig(cfg({ list: {} })).list);
+    }
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   it("rejects a non-boolean list.enabled (E-1)", () => {
