@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   consumer or PV ring shows its name, its figure (W, or kWh in the energy
   mode) and its share of the ring; a tap opens the same window as a tap on its
   row. The rest segment opens the house window where the row does.
+- **`flow.line_scale` (YAML): lines grow with the flow they carry.** The busiest
+  line of the view is this many times as wide as its base width (1-6), the
+  others in proportion by the square root, so a small flow still shows. It
+  applies to the connections and to the lines to the list, in the power view
+  and in every energy period - a period is just another set of flows, so the
+  lines show where a day, a week or a month went. 1, the default, keeps all
+  lines alike.
 
 ## [1.6.0] - 2026-12-26
 
